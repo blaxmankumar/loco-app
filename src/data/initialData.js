@@ -15,8 +15,8 @@ export const ROLES = [
   'Assistant Loco Pilot',
   'Train Manager',
   'Station Controller',
-  'Crew Coordinator',
-  'Other',
+  'CC/PC',
+  'CLI',
 ];
 
 export const DIVISIONS = ['Bilaspur', 'Raipur', 'Nagpur'];
@@ -106,7 +106,7 @@ export const INITIAL_PENDING_APPROVALS = [
   {
     id: 'apr-4',
     name: 'Anita Desai',
-    role: 'Crew Coordinator',
+    role: 'CC/PC',
     division: 'Bilaspur',
     lobby: 'Korba (KRBA)',
     district: 'Korba',

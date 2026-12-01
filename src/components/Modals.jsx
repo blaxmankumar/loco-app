@@ -406,11 +406,11 @@ export function NoticeModal({ onSave, onClose }) {
   );
 }
 
-export function UploadDocModal({ onSave, onClose }) {
+export function UploadDocModal({ defaultCategory = 'G&SR', onSave, onClose }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [externalUrl, setExternalUrl] = useState('');
-  const [category, setCategory] = useState('Circulars');
+  const [category, setCategory] = useState(defaultCategory || 'G&SR');
   const [fileMeta, setFileMeta] = useState(null);
   const [readingFile, setReadingFile] = useState(false);
 

@@ -61,6 +61,11 @@ function AppWorkspace() {
   const [contactModalData, setContactModalData] = useState({ open: false, contact: null });
   const [noticeModalOpen, setNoticeModalOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [uploadDefaultCategory, setUploadDefaultCategory] = useState('G&SR');
+  const openUploadWithCategory = (cat) => {
+    setUploadDefaultCategory(typeof cat === 'string' && cat && cat !== 'All' ? cat : 'G&SR');
+    setUploadModalOpen(true);
+  };
   const [incidentModalOpen, setIncidentModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [previewState, setPreviewState] = useState({ doc: null, notice: null });
@@ -106,7 +111,7 @@ function AppWorkspace() {
             isFirebaseConfigured && currentUser?.isAdmin ? () => switchMode('admin') : null
           }
           onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
-          onOpenUploadModal={() => setUploadModalOpen(true)}
+          onOpenUploadModal={openUploadWithCategory}
           onOpenIncidentModal={() => setIncidentModalOpen(true)}
           onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
           onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -121,6 +126,7 @@ function AppWorkspace() {
           addNotice={addNotice}
           uploadModalOpen={uploadModalOpen}
           setUploadModalOpen={setUploadModalOpen}
+          uploadDefaultCategory={uploadDefaultCategory}
           uploadDocument={uploadDocument}
           incidentModalOpen={incidentModalOpen}
           setIncidentModalOpen={setIncidentModalOpen}
@@ -256,7 +262,7 @@ function AppWorkspace() {
           <AdminPortal
             onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
             onOpenNoticeModal={() => setNoticeModalOpen(true)}
-            onOpenUploadModal={() => setUploadModalOpen(true)}
+            onOpenUploadModal={openUploadWithCategory}
             onOpenIncidentModal={() => setIncidentModalOpen(true)}
             onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
             onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -267,7 +273,7 @@ function AppWorkspace() {
             dark={themeTemplate === 'dark'}
             onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
             onOpenNoticeModal={() => setNoticeModalOpen(true)}
-            onOpenUploadModal={() => setUploadModalOpen(true)}
+            onOpenUploadModal={openUploadWithCategory}
             onOpenIncidentModal={() => setIncidentModalOpen(true)}
             onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
             onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -344,7 +350,7 @@ function AppWorkspace() {
               framed
               initialTab={mobileScreenTab}
               onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
-              onOpenUploadModal={() => setUploadModalOpen(true)}
+              onOpenUploadModal={openUploadWithCategory}
               onOpenIncidentModal={() => setIncidentModalOpen(true)}
               onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
               onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -360,7 +366,7 @@ function AppWorkspace() {
             <AdminPortal
               onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
               onOpenNoticeModal={() => setNoticeModalOpen(true)}
-              onOpenUploadModal={() => setUploadModalOpen(true)}
+              onOpenUploadModal={openUploadWithCategory}
               onOpenIncidentModal={() => setIncidentModalOpen(true)}
               onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
               onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -378,7 +384,7 @@ function AppWorkspace() {
               framed
               initialTab="dashboard"
               onOpenContactModal={(contact) => setContactModalData({ open: true, contact })}
-              onOpenUploadModal={() => setUploadModalOpen(true)}
+              onOpenUploadModal={openUploadWithCategory}
               onOpenIncidentModal={() => setIncidentModalOpen(true)}
               onPreviewDoc={(doc) => setPreviewState({ doc, notice: null })}
               onPreviewNotice={(notice) => setPreviewState({ doc: null, notice })}
@@ -397,6 +403,7 @@ function AppWorkspace() {
         addNotice={addNotice}
         uploadModalOpen={uploadModalOpen}
         setUploadModalOpen={setUploadModalOpen}
+        uploadDefaultCategory={uploadDefaultCategory}
         uploadDocument={uploadDocument}
         incidentModalOpen={incidentModalOpen}
         setIncidentModalOpen={setIncidentModalOpen}
@@ -422,6 +429,7 @@ function ModalsLayer({
   addNotice,
   uploadModalOpen,
   setUploadModalOpen,
+  uploadDefaultCategory,
   uploadDocument,
   incidentModalOpen,
   setIncidentModalOpen,
@@ -447,7 +455,11 @@ function ModalsLayer({
         <NoticeModal onSave={addNotice} onClose={() => setNoticeModalOpen(false)} />
       )}
       {uploadModalOpen && (
-        <UploadDocModal onSave={uploadDocument} onClose={() => setUploadModalOpen(false)} />
+        <UploadDocModal
+          defaultCategory={uploadDefaultCategory}
+          onSave={uploadDocument}
+          onClose={() => setUploadModalOpen(false)}
+        />
       )}
       {incidentModalOpen && (
         <IncidentModal onSave={reportIncident} onClose={() => setIncidentModalOpen(false)} />
