@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
@@ -650,15 +650,65 @@ function dataUrlToBlob(dataUrl, fallbackMime = 'application/pdf') {
 export function DocumentPreviewModal({ doc, notice, onClose }) {
   const { resolveDocumentDataUrl, notify } = useAppState();
   const [downloading, setDownloading] = useState(false);
+  const [inlinePreviewUrl, setInlinePreviewUrl] = useState(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
   const item = doc || notice;
-  if (!item) return null;
   const isNotice = Boolean(notice);
 
-  const hasRealFile = isNotice
-    ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl)
-    : Boolean(doc.externalUrl || doc.dataUrl || doc.chunkCount > 0);
+  const hasRealFile = item
+    ? isNotice
+      ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl)
+      : Boolean(doc.externalUrl || doc.dataUrl || doc.chunkCount > 0)
+    : false;
 
-  const triggerBlobDownload = (blob, fileName) => {
+  useEffect(() => {
+    let active = true;
+    let createdBlobUrl = null;
+    const loadInline = async () => {
+      if (!item || !hasRealFile) return;
+      const extUrl = isNotice ? notice.attachmentUrl : doc.externalUrl;
+      if (extUrl && (isNotice || doc.previewType !== 'drive')) {
+        setInlinePreviewUrl(extUrl);
+        return;
+      }
+      setLoadingPreview(true);
+      try {
+        const dataUrl = isNotice ? notice.attachmentDataUrl : await resolveDocumentDataUrl(doc);
+        if (active && dataUrl) {
+          const blob = dataUrlToBlob(dataUrl, doc?.mimeType || 'application/pdf');
+          createdBlobUrl = URL.createObjectURL(blob);
+          setInlinePreviewUrl(createdBlobUrl);
+        }
+      } catch {
+        // ignore preview load failure
+      } finally {
+        if (active) setLoadingPreview(false);
+      }
+    };
+    loadInline();
+    return () => {
+      active = false;
+      if (createdBlobUrl) URL.revokeObjectURL(createdBlobUrl);
+    };
+  }, [item?.id]);
+
+  if (!item) return null;
+
+  const triggerBlobDownload = async (blob, fileName) => {
+    // 1. On Android/iOS mobile devices, Web Share API opens native PDF Viewer / Save / WhatsApp sheet
+    try {
+      const file = new File([blob], fileName, { type: blob.type || 'application/pdf' });
+      const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+      if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: fileName, files: [file] });
+        notify?.(`Opened ${fileName}`);
+        return;
+      }
+    } catch {
+      // Fall through to standard anchor download
+    }
+
+    // 2. Standard browser download
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -667,7 +717,7 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
 
   const handleDownload = async () => {
@@ -765,9 +815,22 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
             )}
           </div>
         )}
-        {!isNotice && doc.previewType === 'video' && (doc.dataUrl || doc.externalUrl) && (
+        {!isNotice && doc.previewType === 'video' && (inlinePreviewUrl || doc.dataUrl || doc.externalUrl) && (
           <div className="rounded-xl overflow-hidden border border-slate-200 bg-black">
-            <video src={doc.dataUrl || doc.externalUrl} controls className="w-full max-h-60" />
+            <video src={inlinePreviewUrl || doc.dataUrl || doc.externalUrl} controls className="w-full max-h-60" />
+          </div>
+        )}
+        {!isNotice && doc.previewType === 'pdf' && hasRealFile && (
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            {loadingPreview ? (
+              <div className="p-6 text-center text-xs font-semibold text-slate-500">Loading PDF Preview...</div>
+            ) : inlinePreviewUrl ? (
+              <iframe
+                src={inlinePreviewUrl}
+                title={doc.fileName}
+                className="w-full h-72 bg-white"
+              />
+            ) : null}
           </div>
         )}
         <div className="rounded-xl bg-[#F5F8FC] border border-slate-200/80 p-4 space-y-2">
