@@ -10,12 +10,14 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
@@ -339,12 +341,14 @@ export function AppStateProvider({ children }) {
       // ignore
     }
 
-    // 2. Live Documents
+    // 2. Live Documents (filter out internal chunk docs used for large PDFs)
     try {
       const qDocs = query(collection(db, 'documents'), orderBy('createdAtMs', 'desc'));
       unsubs.push(
         onSnapshot(qDocs, (snap) => {
-          const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const remote = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((d) => !d.isChunk);
           const remoteIds = new Set(remote.map((r) => r.id));
           setState((prev) => ({
             ...prev,
@@ -734,8 +738,58 @@ export function AppStateProvider({ children }) {
     notify('Contact removed from directory', 'info');
   };
 
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.readAsDataURL(file);
+    });
+
+  const resolveDocumentDataUrl = async (docItem) => {
+    if (!docItem) return null;
+    if (docItem.dataUrl) return docItem.dataUrl;
+    if (docItem.chunkCount > 0 && isFirebaseConfigured && db) {
+      const parentKey = docItem.storageParentId || docItem.id;
+      const qChunks = query(collection(db, 'documents'), where('parentDocId', '==', parentKey));
+      const snap = await getDocs(qChunks);
+      const chunks = snap.docs
+        .map((d) => d.data())
+        .sort((a, b) => (a.chunkIndex || 0) - (b.chunkIndex || 0));
+      if (chunks.length > 0) {
+        return chunks.map((c) => c.chunkData || '').join('');
+      }
+    }
+    return null;
+  };
+
   const addNotice = async (notice) => {
     const nowLabel = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    let attachmentUrl = notice.attachmentUrl || null;
+    let attachmentDataUrl = notice.attachmentDataUrl || null;
+
+    if (notice.attachmentFile && isFirebaseConfigured && storage && currentUser?.isAdmin) {
+      try {
+        const safeName = `${Date.now()}_${notice.attachmentFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const storageRef = ref(storage, `documents/${safeName}`);
+        await uploadBytes(storageRef, notice.attachmentFile);
+        attachmentUrl = await getDownloadURL(storageRef);
+        attachmentDataUrl = null;
+      } catch {
+        // Fallback to inline Firestore dataUrl if Storage is not enabled
+        if (!attachmentDataUrl && notice.attachmentFile.size <= 550 * 1024) {
+          try {
+            attachmentDataUrl = await readFileAsDataUrl(notice.attachmentFile);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+    if (attachmentDataUrl && attachmentDataUrl.length > 720000) {
+      attachmentDataUrl = null;
+    }
+
     const item = {
       id: `not-${Date.now()}`,
       title: notice.title.trim(),
@@ -746,7 +800,8 @@ export function AppStateProvider({ children }) {
       timeLabel: 'Just now',
       author: notice.author || currentUser?.name || 'Admin Control Center',
       attachmentName: notice.attachmentName || null,
-      attachmentUrl: notice.attachmentUrl || null,
+      attachmentUrl,
+      attachmentDataUrl,
       createdAtMs: Date.now(),
     };
 
@@ -793,37 +848,92 @@ export function AppStateProvider({ children }) {
   };
 
   const uploadDocument = async (docInput) => {
-    const ext = (docInput.fileName || '').split('.').pop()?.toUpperCase() || 'PDF';
-    const isImage = ['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF'].includes(ext);
+    const rawName = docInput.rawFile?.name || docInput.fileName || '';
+    const ext = rawName.split('.').pop()?.toUpperCase() || 'PDF';
+    const isImage = ['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF'].includes(ext) || docInput.rawFile?.type?.startsWith('image/');
+    const isVideo = ['MP4', 'WEBM', 'MOV', 'M4V', 'AVI'].includes(ext) || docInput.rawFile?.type?.startsWith('video/');
     const hasLink = Boolean(docInput.externalUrl?.trim());
-    const type = hasLink && !docInput.rawFile ? 'DRV' : isImage ? 'IMG' : ext === 'DOCX' || ext === 'DOC' ? 'DOC' : 'PDF';
+    const type = hasLink && !docInput.rawFile ? 'DRV' : isVideo ? 'VID' : isImage ? 'IMG' : ext === 'DOCX' || ext === 'DOC' ? 'DOC' : 'PDF';
 
     let finalExternalUrl = docInput.externalUrl?.trim() || null;
+    let inlineDataUrl = docInput.dataUrl || null;
+    let chunkCount = 0;
+    const storageParentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
+    // 1. Try Firebase Storage first (supports any file size)
     if (isFirebaseConfigured && storage && docInput.rawFile && currentUser?.isAdmin) {
       try {
         const safeName = `${Date.now()}_${docInput.rawFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const storageRef = ref(storage, `documents/${safeName}`);
         await uploadBytes(storageRef, docInput.rawFile);
         finalExternalUrl = await getDownloadURL(storageRef);
+        inlineDataUrl = null;
       } catch {
-        // fallback if storage bucket not enabled
+        // Storage bucket unavailable (e.g. Spark free plan) -> fall back to Firestore binary/chunk storage
       }
     }
 
+    // 2. Fallback: ensure we have the full Data URL for PDFs/Docs/Images so every crew device can download it
+    if (!finalExternalUrl && !inlineDataUrl && docInput.rawFile) {
+      try {
+        inlineDataUrl = await readFileAsDataUrl(docInput.rawFile);
+      } catch {
+        inlineDataUrl = null;
+      }
+    }
+
+    // 3. If saving to Firestore and Data URL exceeds ~700KB, split into 550KB chunks in Firestore
+    let cloudDataUrl = finalExternalUrl ? null : inlineDataUrl;
+    if (isFirebaseConfigured && db && currentUser?.isAdmin && cloudDataUrl && cloudDataUrl.length > 700000) {
+      if (cloudDataUrl.length > 10 * 1024 * 1024) {
+        notify('File is larger than 7 MB. Please upload via Google Drive link or compress PDF.', 'warning');
+        return;
+      }
+      const CHUNK_SIZE = 550000;
+      const chunks = [];
+      for (let i = 0; i < cloudDataUrl.length; i += CHUNK_SIZE) {
+        chunks.push(cloudDataUrl.slice(i, i + CHUNK_SIZE));
+      }
+      try {
+        await Promise.all(
+          chunks.map((chunkData, chunkIndex) =>
+            addDoc(collection(db, 'documents'), {
+              isChunk: true,
+              parentDocId: storageParentId,
+              chunkIndex,
+              chunkData,
+              createdAtMs: Date.now(),
+            })
+          )
+        );
+        chunkCount = chunks.length;
+        cloudDataUrl = null; // stored in chunks
+      } catch (err) {
+        notify(`PDF chunk upload failed: ${err.message}`, 'warning');
+        return;
+      }
+    }
+
+    const baseFileName = docInput.fileName || (hasLink ? 'Official Railway Circular Link' : 'Circular_Update.pdf');
+    const finalFileName =
+      type === 'PDF' && !baseFileName.toLowerCase().endsWith('.pdf') ? `${baseFileName}.pdf` : baseFileName;
+
     const item = {
-      id: `doc-${Date.now()}`,
-      fileName: docInput.fileName || (hasLink ? 'Official Railway Circular Link' : 'Circular_Update.pdf'),
-      description: docInput.description || docInput.fileName || 'Official Railway Document',
-      category: docInput.category || (isImage ? 'Photos' : 'Circulars'),
+      id: storageParentId,
+      storageParentId,
+      fileName: finalFileName,
+      mimeType: docInput.rawFile?.type || (type === 'PDF' ? 'application/pdf' : isVideo ? 'video/mp4' : isImage ? 'image/jpeg' : 'application/octet-stream'),
+      description: docInput.description || finalFileName || 'Official Railway Document',
+      category: docInput.category || (isVideo ? 'Utility' : isImage ? 'Photos' : 'Circulars'),
       type,
       size: docInput.size || (hasLink ? 'Cloud Link' : '1.4 MB'),
       uploader: docInput.uploader || currentUser?.name || 'Admin',
       uploaderFull: docInput.uploaderFull || 'Admin Control Center',
       status: 'Shared',
       date: 'Just now',
-      previewType: hasLink && !isImage ? 'drive' : isImage ? 'image' : type === 'DOC' ? 'doc' : 'pdf',
-      dataUrl: finalExternalUrl ? null : docInput.dataUrl || null,
+      previewType: hasLink && !isImage && !isVideo && !docInput.rawFile ? 'drive' : isVideo ? 'video' : isImage ? 'image' : type === 'DOC' ? 'doc' : 'pdf',
+      dataUrl: cloudDataUrl,
+      chunkCount,
       externalUrl: finalExternalUrl,
       summary: docInput.description || 'Official document shared via LOCO Document Vault.',
       createdAtMs: Date.now(),
@@ -832,7 +942,7 @@ export function AppStateProvider({ children }) {
     if (isFirebaseConfigured && db && currentUser?.isAdmin) {
       try {
         await addDoc(collection(db, 'documents'), item);
-        notify(`"${item.fileName}" synced LIVE to all approved crew devices!`);
+        notify(`"${item.fileName}" synced LIVE — all approved crew can now download the real PDF!`);
         return;
       } catch (err) {
         notify(`Cloud upload failed: ${err.message}`, 'warning');
@@ -841,7 +951,7 @@ export function AppStateProvider({ children }) {
 
     setState((prev) => ({
       ...prev,
-      documents: [item, ...prev.documents],
+      documents: [{ ...item, dataUrl: inlineDataUrl }, ...prev.documents],
       recentActivity: [
         {
           id: `act-${Date.now()}`,
@@ -1039,6 +1149,7 @@ export function AppStateProvider({ children }) {
         addNotice,
         deleteNotice,
         uploadDocument,
+        resolveDocumentDataUrl,
         deleteDocument,
         reportIncident,
         exportReportCsv,

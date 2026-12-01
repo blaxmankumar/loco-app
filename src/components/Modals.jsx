@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { DIVISION_LOBBIES, DIVISIONS, ROLES } from '../data/initialData';
+import { useAppState } from '../context/AppStateContext';
 import { LocoLogo, OfficerAvatar, TrainPhotoGraphic } from './BrandAssets';
 
 function ModalShell({ title, subtitle, icon: Icon, onClose, children, maxWidth = 'max-w-lg' }) {
@@ -297,11 +298,36 @@ export function NoticeModal({ onSave, onClose }) {
   const [category, setCategory] = useState('Operations');
   const [priority, setPriority] = useState(false);
   const [attachmentName, setAttachmentName] = useState('');
+  const [attachmentFile, setAttachmentFile] = useState(null);
+  const [attachmentDataUrl, setAttachmentDataUrl] = useState(null);
+
+  const handleAttachment = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setAttachmentName('');
+      setAttachmentFile(null);
+      setAttachmentDataUrl(null);
+      return;
+    }
+    setAttachmentName(file.name);
+    setAttachmentFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setAttachmentDataUrl(reader.result);
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    onSave({ title, body, category, priority, attachmentName: attachmentName || null });
+    onSave({
+      title,
+      body,
+      category,
+      priority,
+      attachmentName: attachmentName || null,
+      attachmentFile,
+      attachmentDataUrl,
+    });
     onClose();
   };
 
@@ -363,7 +389,7 @@ export function NoticeModal({ onSave, onClose }) {
           <input
             type="file"
             accept=".pdf,image/*,.doc,.docx"
-            onChange={(e) => setAttachmentName(e.target.files?.[0]?.name || '')}
+            onChange={handleAttachment}
             className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0E2347] file:text-white hover:file:bg-[#17366B]"
           />
         </div>
@@ -386,22 +412,28 @@ export function UploadDocModal({ onSave, onClose }) {
   const [externalUrl, setExternalUrl] = useState('');
   const [category, setCategory] = useState('Circulars');
   const [fileMeta, setFileMeta] = useState(null);
+  const [readingFile, setReadingFile] = useState(false);
 
   const handleFile = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const sizeLabel = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(12, Math.round(file.size / 1024))} KB`;
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = () => setFileMeta({ fileName: file.name, size: sizeLabel, dataUrl: reader.result, rawFile: file });
-      reader.readAsDataURL(file);
-    } else {
+    setReadingFile(true);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFileMeta({ fileName: file.name, size: sizeLabel, dataUrl: reader.result, rawFile: file });
+      setReadingFile(false);
+    };
+    reader.onerror = () => {
       setFileMeta({ fileName: file.name, size: sizeLabel, dataUrl: null, rawFile: file });
-    }
+      setReadingFile(false);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (readingFile) return;
     onSave({
       fileName: title.trim() || fileMeta?.fileName || `LOCO_Circular_${Math.floor(10 + Math.random() * 89)}.pdf`,
       size: fileMeta?.size || (externalUrl.trim() ? 'Cloud Link' : '1.6 MB'),
@@ -432,10 +464,10 @@ export function UploadDocModal({ onSave, onClose }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Select File (PDF, Image, DOCX)</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">Select File (PDF, Photo, Video, DOCX)</label>
           <input
             type="file"
-            accept=".pdf,.doc,.docx,image/*"
+            accept=".pdf,.doc,.docx,image/*,video/*"
             onChange={handleFile}
             className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#D4A13B] file:text-[#0E2347] hover:file:brightness-95"
           />
@@ -446,12 +478,12 @@ export function UploadDocModal({ onSave, onClose }) {
           )}
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Or Paste Google Drive / PDF Link</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">Or Paste Web Link / Learning Portal / Drive Link</label>
           <input
             type="url"
             value={externalUrl}
             onChange={(e) => setExternalUrl(e.target.value)}
-            placeholder="https://drive.google.com/..."
+            placeholder="https://... (Portal, Drive, YouTube or PDF URL)"
             className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#D4A13B]/50"
           />
         </div>
@@ -462,11 +494,32 @@ export function UploadDocModal({ onSave, onClose }) {
             onChange={(e) => setCategory(e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
           >
-            <option>Circulars</option>
-            <option>Safety</option>
-            <option>Duty Orders</option>
-            <option>Forms</option>
-            <option>Photos</option>
+            <optgroup label="Rule Books">
+              <option>G&amp;SR (Rule Book)</option>
+              <option>Accident Manual</option>
+              <option>WTT</option>
+              <option>Traffic Circular</option>
+              <option>SLV / SJS</option>
+            </optgroup>
+            <optgroup label="Utility">
+              <option>Signal Chart</option>
+              <option>Learning Portal</option>
+              <option>Link Portal</option>
+              <option>Utility</option>
+            </optgroup>
+            <optgroup label="Loco">
+              <option>Conventional Locomotive</option>
+              <option>Three-Phase Locomotive</option>
+              <option>Diesel / MEMU / DEMU</option>
+              <option>Loco Troubleshooting &amp; TSD</option>
+            </optgroup>
+            <optgroup label="General Vault">
+              <option>Circulars</option>
+              <option>Safety</option>
+              <option>Duty Orders</option>
+              <option>Forms</option>
+              <option>Photos</option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -482,8 +535,12 @@ export function UploadDocModal({ onSave, onClose }) {
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
             Cancel
           </button>
-          <button type="submit" className="px-5 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-[#D4A13B] to-[#E5B84B] text-[#0E2347]">
-            Upload & Share
+          <button
+            type="submit"
+            disabled={readingFile}
+            className="px-5 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-[#D4A13B] to-[#E5B84B] text-[#0E2347] disabled:opacity-50"
+          >
+            {readingFile ? 'Preparing File...' : 'Upload & Share'}
           </button>
         </div>
       </form>
@@ -567,22 +624,117 @@ export function IncidentModal({ onSave, onClose }) {
   );
 }
 
+function dataUrlToBlob(dataUrl, fallbackMime = 'application/pdf') {
+  const [header, base64] = String(dataUrl).split(',');
+  const mimeMatch = header?.match(/data:([^;]+);base64/);
+  const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+  const binary = atob(base64 || '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
 export function DocumentPreviewModal({ doc, notice, onClose }) {
+  const { resolveDocumentDataUrl, notify } = useAppState();
+  const [downloading, setDownloading] = useState(false);
   const item = doc || notice;
   if (!item) return null;
   const isNotice = Boolean(notice);
 
-  const handleDownload = () => {
-    const content = isNotice
-      ? `LOCO OFFICIAL NOTICE\nTitle: ${notice.title}\nCategory: ${notice.category}\nDate: ${notice.date}\nAuthor: ${notice.author}\n\n${notice.body}`
-      : `LOCO DOCUMENT VAULT\nFile: ${doc.fileName}\nCategory: ${doc.category}\nUploaded By: ${doc.uploaderFull}\nDate: ${doc.date}\n\n${doc.summary}`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const hasRealFile = isNotice
+    ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl)
+    : Boolean(doc.externalUrl || doc.dataUrl || doc.chunkCount > 0);
+
+  const triggerBlobDownload = (blob, fileName) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = isNotice ? `${notice.title.replace(/\s+/g, '_')}.txt` : `${doc.fileName}.txt`;
+    a.download = fileName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      // 1. Notice with real attachment
+      if (isNotice) {
+        if (notice.attachmentUrl) {
+          window.open(notice.attachmentUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (notice.attachmentDataUrl) {
+          const blob = dataUrlToBlob(notice.attachmentDataUrl, 'application/pdf');
+          triggerBlobDownload(blob, notice.attachmentName || `${notice.title.replace(/\s+/g, '_')}.pdf`);
+          notify?.(`Downloaded ${notice.attachmentName || 'attachment'}`);
+          return;
+        }
+      }
+
+      // 2. Document with cloud external URL (Firebase Storage / Google Drive)
+      if (!isNotice && doc.externalUrl) {
+        try {
+          const res = await fetch(doc.externalUrl);
+          if (res.ok) {
+            const blob = await res.blob();
+            triggerBlobDownload(blob, doc.fileName || 'LOCO_Document.pdf');
+            notify?.(`Downloaded ${doc.fileName}`);
+            return;
+          }
+        } catch {
+          // CORS or Drive link -> open directly in browser/viewer
+        }
+        window.open(doc.externalUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      // 3. Document stored inline or in Firestore chunks (Base64 PDF / Image / Doc)
+      if (!isNotice && (doc.dataUrl || doc.chunkCount > 0)) {
+        const resolved = await resolveDocumentDataUrl(doc);
+        if (resolved) {
+          const blob = dataUrlToBlob(resolved, doc.mimeType || 'application/pdf');
+          const safeName = doc.fileName || 'LOCO_Circular.pdf';
+          triggerBlobDownload(blob, safeName);
+          notify?.(`Downloaded ${safeName}`);
+          return;
+        }
+      }
+
+      // 4. Fallback for text-only notices/summaries without attached binary file
+      const content = isNotice
+        ? `LOCO OFFICIAL NOTICE\nTitle: ${notice.title}\nCategory: ${notice.category}\nDate: ${notice.date}\nAuthor: ${notice.author}\n\n${notice.body}`
+        : `LOCO DOCUMENT VAULT\nFile: ${doc.fileName}\nCategory: ${doc.category}\nUploaded By: ${doc.uploaderFull}\nDate: ${doc.date}\n\n${doc.summary}`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      triggerBlobDownload(blob, isNotice ? `${notice.title.replace(/\s+/g, '_')}.txt` : `${doc.fileName}.txt`);
+    } catch (err) {
+      notify?.(`Download failed: ${err.message}`, 'warning');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleOpenInline = async () => {
+    setDownloading(true);
+    try {
+      const extUrl = isNotice ? notice.attachmentUrl : doc.externalUrl;
+      if (extUrl) {
+        window.open(extUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const dataUrl = isNotice ? notice.attachmentDataUrl : await resolveDocumentDataUrl(doc);
+      if (dataUrl) {
+        const blob = dataUrlToBlob(dataUrl, doc?.mimeType || 'application/pdf');
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -595,11 +747,16 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
       <div className="space-y-4">
         {!isNotice && doc.previewType === 'image' && (
           <div className="rounded-xl overflow-hidden border border-slate-200 h-52 bg-slate-100">
-            {doc.dataUrl ? (
-              <img src={doc.dataUrl} alt={doc.fileName} className="w-full h-full object-cover" />
+            {doc.dataUrl || doc.externalUrl ? (
+              <img src={doc.dataUrl || doc.externalUrl} alt={doc.fileName} className="w-full h-full object-cover" />
             ) : (
               <TrainPhotoGraphic title={doc.fileName} />
             )}
+          </div>
+        )}
+        {!isNotice && doc.previewType === 'video' && (doc.dataUrl || doc.externalUrl) && (
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-black">
+            <video src={doc.dataUrl || doc.externalUrl} controls className="w-full max-h-60" />
           </div>
         )}
         <div className="rounded-xl bg-[#F5F8FC] border border-slate-200/80 p-4 space-y-2">
@@ -622,23 +779,25 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
           )}
         </div>
         <div className="flex flex-wrap justify-end gap-2.5">
-          {!isNotice && doc.externalUrl && (
-            <a
-              href={doc.externalUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-[#D4A13B] to-[#F3D27A] text-[#0E2347] shadow-sm hover:brightness-95 transition"
+          {hasRealFile && (
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={handleOpenInline}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-[#D4A13B] to-[#F3D27A] text-[#0E2347] shadow-sm hover:brightness-95 transition disabled:opacity-50"
             >
               <ExternalLink className="w-4 h-4" />
-              {doc.previewType === 'drive' ? 'Open Google Drive Folder' : 'Open Original PDF'}
-            </a>
+              {!isNotice && doc.previewType === 'drive' ? 'Open Google Drive Folder' : 'View / Open File'}
+            </button>
           )}
           <button
+            type="button"
+            disabled={downloading}
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-[#0E2347] text-white hover:bg-[#17366B]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-[#0E2347] text-white hover:bg-[#17366B] disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
-            Download Copy
+            {downloading ? 'Downloading...' : hasRealFile ? 'Download PDF / File' : 'Download Summary'}
           </button>
           <button
             onClick={onClose}
