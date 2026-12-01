@@ -494,31 +494,42 @@ export function UploadDocModal({ onSave, onClose }) {
             onChange={(e) => setCategory(e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
           >
-            <optgroup label="Rule Books">
-              <option>G&amp;SR (Rule Book)</option>
+            <optgroup label="Rulebooks">
+              <option>G&amp;SR</option>
               <option>Accident Manual</option>
               <option>WTT</option>
-              <option>Traffic Circular</option>
-              <option>SLV / SJS</option>
-            </optgroup>
-            <optgroup label="Utility">
-              <option>Signal Chart</option>
-              <option>Learning Portal</option>
-              <option>Link Portal</option>
-              <option>Utility</option>
+              <option>Traffic Rules</option>
+              <option>Circulars</option>
+              <option>SLB</option>
+              <option>Wagon&apos;s Speed</option>
+              <option>Load Table</option>
+              <option>Gradient Book</option>
+              <option>Traction Distribution</option>
+              <option>Carriage &amp; Wagon</option>
             </optgroup>
             <optgroup label="Loco">
               <option>Conventional Locomotive</option>
-              <option>Three-Phase Locomotive</option>
-              <option>Diesel / MEMU / DEMU</option>
-              <option>Loco Troubleshooting &amp; TSD</option>
+              <option>Three Phase Locomotive</option>
+              <option>WAG12 Locomotive</option>
+              <option>MEMU</option>
+              <option>Vande Bharat</option>
+              <option>Diesel Locomotive</option>
             </optgroup>
-            <optgroup label="General Vault">
-              <option>Circulars</option>
-              <option>Safety</option>
-              <option>Duty Orders</option>
-              <option>Forms</option>
-              <option>Photos</option>
+            <optgroup label="Utility">
+              <option>Kavach</option>
+              <option>DPWCS</option>
+              <option>LR Videos</option>
+              <option>Contacts</option>
+              <option>MTRC</option>
+              <option>Videos</option>
+              <option>Signal Chart</option>
+              <option>Learning Portal</option>
+              <option>Link Portal</option>
+              <option>Others</option>
+            </optgroup>
+            <optgroup label="CBC">
+              <option>LP Dashboard</option>
+              <option>CLI Dashboard</option>
             </optgroup>
           </select>
         </div>

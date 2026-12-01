@@ -66,6 +66,7 @@ export default function MobileCrewApp({
   } = useAppState();
   const [tab, setTab] = useState(initialTab);
   const [hubSegment, setHubSegment] = useState('notices');
+  const [vaultGroup, setVaultGroup] = useState('Rulebooks');
   const [docCategory, setDocCategory] = useState('All');
   const [dirSearch, setDirSearch] = useState('');
   const [dirSegment, setDirSegment] = useState('crew');
@@ -843,103 +844,161 @@ export default function MobileCrewApp({
                 </div>
               </a>
 
-              {/* 1. RULE BOOKS (Sequence-Wise Clean Grid) */}
-              <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-2.5">
+              {/* Clean 4-Tab Sequence-Wise Vault: Rulebooks | Loco | Utility | CBC */}
+              <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[12px] font-extrabold text-[#0E2347]">1. Rule Books</p>
-                    <p className="text-[10px] text-slate-500">Tap any section or upload PDF / Photo</p>
+                    <p className="text-[12.5px] font-extrabold text-[#0E2347]">SECR Crew Library</p>
+                    <p className="text-[10px] text-slate-500">Rulebooks · Loco · Utility · CBC</p>
                   </div>
-                  {currentUser?.isAdmin && (
-                    <button
-                      onClick={onOpenUploadModal}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold shrink-0"
-                    >
-                      <Upload className="w-3 h-3" /> Upload (Admin)
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {docCategory !== 'All' && (
+                      <button
+                        onClick={() => setDocCategory('All')}
+                        className="px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600"
+                      >
+                        All
+                      </button>
+                    )}
+                    {currentUser?.isAdmin && (
+                      <button
+                        onClick={onOpenUploadModal}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold shrink-0"
+                      >
+                        <Upload className="w-3 h-3" /> Upload (Admin)
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {['G&SR (Rule Book)', 'Accident Manual', 'WTT', 'Traffic Circular', 'SLV / SJS', 'Circulars'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
-                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
-                        docCategory === cat
-                          ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
-                          : 'bg-[#F7F9FC] text-[#0E2347] border-slate-200/80 hover:border-[#D4A13B]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
-              {/* 2. UTILITY HUB (Sequence-Wise Clean Grid) */}
-              <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[12px] font-extrabold text-[#0E2347]">2. Utility</p>
-                    <p className="text-[10px] text-slate-500">Signal Chart, Learning &amp; Link Portals (PDF/Photo/Video)</p>
-                  </div>
-                  {docCategory !== 'All' && (
+                {/* 4 Top Section Tabs */}
+                <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+                  {['Rulebooks', 'Loco', 'Utility', 'CBC'].map((grp) => (
                     <button
-                      onClick={() => setDocCategory('All')}
-                      className="px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600"
-                    >
-                      Show All
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {['Signal Chart', 'Learning Portal', 'Link Portal', 'Utility'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
-                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
-                        docCategory === cat
-                          ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
-                          : 'bg-[#FDF9EE] text-[#0E2347] border-[#D4A13B]/35 hover:border-[#D4A13B]'
+                      key={grp}
+                      onClick={() => {
+                        setVaultGroup(grp);
+                        setDocCategory('All');
+                      }}
+                      className={`py-1.5 rounded-lg text-[10.5px] font-extrabold transition ${
+                        vaultGroup === grp
+                          ? 'bg-[#0E2347] text-[#F3D27A] shadow-sm'
+                          : 'text-slate-600 hover:text-[#0E2347]'
                       }`}
                     >
-                      {cat}
+                      {grp}
                     </button>
                   ))}
                 </div>
-              </div>
 
-              {/* 3. LOCO (Conventional, Three-Phase & Troubleshooting — Admin Upload Only) */}
-              <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[12px] font-extrabold text-[#0E2347]">3. Loco Manuals &amp; Guides</p>
-                    <p className="text-[10px] text-slate-500">Conventional, Three-Phase &amp; TSD (PDF / Photo / Video)</p>
+                {/* Sequence-Wise Section Items (No NCR / Jhansi) */}
+                {vaultGroup === 'Rulebooks' && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      'G&SR',
+                      'Accident Manual',
+                      'WTT',
+                      'Traffic Rules',
+                      'Circulars',
+                      'SLB',
+                      "Wagon's Speed",
+                      'Load Table',
+                      'Gradient Book',
+                      'Traction Distribution',
+                      'Carriage & Wagon',
+                    ].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
+                        className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
+                          docCategory === cat
+                            ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
+                            : 'bg-[#F7F9FC] text-[#0E2347] border-slate-200/80 hover:border-[#D4A13B]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
                   </div>
-                  {currentUser?.isAdmin && (
-                    <button
-                      onClick={onOpenUploadModal}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold shrink-0"
-                    >
-                      <Upload className="w-3 h-3" /> Upload
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {['Conventional Locomotive', 'Three-Phase Locomotive', 'Diesel / MEMU / DEMU', 'Loco Troubleshooting & TSD'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
-                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
-                        docCategory === cat
-                          ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
-                          : 'bg-[#EFF5FF] text-[#0E2347] border-blue-200/80 hover:border-[#0E2347]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
+                )}
+
+                {vaultGroup === 'Loco' && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      'Conventional Locomotive',
+                      'Three Phase Locomotive',
+                      'WAG12 Locomotive',
+                      'MEMU',
+                      'Vande Bharat',
+                      'Diesel Locomotive',
+                    ].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
+                        className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
+                          docCategory === cat
+                            ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
+                            : 'bg-[#EFF5FF] text-[#0E2347] border-blue-200/80 hover:border-[#0E2347]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {vaultGroup === 'Utility' && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      'Kavach',
+                      'DPWCS',
+                      'LR Videos',
+                      'Contacts',
+                      'MTRC',
+                      'Videos',
+                      'Signal Chart',
+                      'Learning Portal',
+                      'Link Portal',
+                      'Others',
+                    ].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => {
+                          if (cat === 'Contacts') {
+                            setTab('directory');
+                          } else {
+                            setDocCategory(docCategory === cat ? 'All' : cat);
+                          }
+                        }}
+                        className={`px-2.5 py-2 rounded-xl text-[11px] font-bold text-left border transition truncate ${
+                          docCategory === cat
+                            ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
+                            : 'bg-[#FDF9EE] text-[#0E2347] border-[#D4A13B]/35 hover:border-[#D4A13B]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {vaultGroup === 'CBC' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {['LP Dashboard', 'CLI Dashboard'].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setDocCategory(docCategory === cat ? 'All' : cat)}
+                        className={`px-3 py-3 rounded-xl text-[11.5px] font-extrabold text-center border transition ${
+                          docCategory === cat
+                            ? 'bg-[#0E2347] text-[#F3D27A] border-[#0E2347] shadow-sm'
+                            : 'bg-[#F5F3FF] text-[#0E2347] border-indigo-200 hover:border-[#0E2347]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {(docCategory === 'All' ? documents : documents.filter((d) => d.category === docCategory)).map((d) => (
