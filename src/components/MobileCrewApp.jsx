@@ -615,8 +615,8 @@ export default function MobileCrewApp({
 
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[20px] font-extrabold leading-tight">Notices &amp; Documents</h2>
-                  <p className="text-[11px] text-blue-200/85 mt-0.5">Official updates and HRMS files for railway staff</p>
+                  <h2 className="text-[20px] font-extrabold leading-tight">Official Notices</h2>
+                  <p className="text-[11px] text-blue-200/85 mt-0.5">Live circulars &amp; updates for railway staff</p>
                   <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#E5B84B] to-[#F3D27A] text-[#0E2347] text-[10.5px] font-extrabold">
                       <Check className="w-3 h-3 stroke-[3]" /> Approved User
@@ -636,32 +636,8 @@ export default function MobileCrewApp({
             </div>
 
             <div className="px-3.5 pt-2 space-y-3">
-              {/* Segmented Tabs: Notices | Documents */}
-              <div className="bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-2 gap-1">
-                <button
-                  onClick={() => setHubSegment('notices')}
-                  className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
-                    hubSegment === 'notices'
-                      ? 'bg-[#0E2347] text-white shadow-sm border-b-2 border-[#D4A13B]'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  <Megaphone className="w-3.5 h-3.5 text-[#F3D27A]" /> Notices
-                </button>
-                <button
-                  onClick={() => setHubSegment('documents')}
-                  className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
-                    hubSegment === 'documents'
-                      ? 'bg-[#0E2347] text-white shadow-sm border-b-2 border-[#D4A13B]'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  <Layers className="w-3.5 h-3.5" /> Documents
-                </button>
-              </div>
-
               {/* Priority Notice Banner */}
-              {priorityNotice && hubSegment === 'notices' && (
+              {priorityNotice && (
                 <button
                   onClick={() => onPreviewNotice(priorityNotice)}
                   className="w-full text-left rounded-2xl overflow-hidden border border-[#D4A13B]/40 shadow-card flex bg-gradient-to-r from-[#FFF9EB] via-[#FDF5E1] to-[#122C5A]"
@@ -682,147 +658,34 @@ export default function MobileCrewApp({
                 </button>
               )}
 
-              {/* Recent Notices List */}
-              {hubSegment === 'notices' && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-[13px] font-extrabold text-[#0E2347]">Recent Notices</h3>
-                    <span className="text-[11px] font-bold text-[#1D428A]">View All ›</span>
-                  </div>
-                  {notices.slice(1, 4).map((n) => (
-                    <div
-                      key={n.id}
-                      onClick={() => onPreviewNotice(n)}
-                      className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-[#D4A13B]"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
-                          <FileText className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
-                          <p className="text-[10px] text-slate-400">{n.date}</p>
-                        </div>
+              {/* All Notices List */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[13px] font-extrabold text-[#0E2347]">All Notices ({notices.length})</h3>
+                </div>
+                {notices.map((n) => (
+                  <div
+                    key={n.id}
+                    onClick={() => onPreviewNotice(n)}
+                    className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-[#D4A13B]"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FDF4DF] text-[#9A6D1B]">
-                          {n.category}
-                        </span>
-                        <Download className="w-3.5 h-3.5 text-slate-400" />
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
+                        <p className="text-[10px] text-slate-400">{n.date}</p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Document Vault (HRMS) */}
-              <div className="space-y-2.5 pt-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <FolderOpen className="w-5 h-5 text-[#D4A13B] shrink-0" />
-                    <div className="min-w-0">
-                      <h3 className="text-[13px] font-extrabold text-[#0E2347] leading-tight">Document Vault (HRMS)</h3>
-                      <p className="text-[10px] text-slate-500">Access, download &amp; share official files</p>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FDF4DF] text-[#9A6D1B]">
+                        {n.category}
+                      </span>
+                      <Download className="w-3.5 h-3.5 text-slate-400" />
                     </div>
                   </div>
-                  {currentUser?.isAdmin && (
-                    <button
-                      onClick={onOpenUploadModal}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0E2347] text-white text-[10.5px] font-bold shrink-0"
-                    >
-                      <Upload className="w-3 h-3" /> Upload (Admin)
-                    </button>
-                  )}
-                </div>
-
-                {/* Official SECR Google Drive Quick Banner */}
-                <a
-                  href={OFFICIAL_DRIVE_DOCS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gradient-to-r from-[#0E2347] to-[#17366B] text-white border border-[#D4A13B]/45"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-extrabold text-[#F3D27A] truncate">
-                      SECR Official Google Drive Library
-                    </p>
-                    <p className="text-[9.5px] text-blue-200/85 truncate">
-                      All Official Folders, Circulars &amp; Manuals
-                    </p>
-                  </div>
-                  <span className="px-2 py-1 rounded-lg bg-[#F3D27A] text-[#0E2347] text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0">
-                    Open <ExternalLink className="w-3 h-3" />
-                  </span>
-                </a>
-
-                {/* Category Chips (Clean Sequence) */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {['All', 'G&SR (Rule Book)', 'Accident Manual', 'WTT', 'Traffic Circular', 'SLV / SJS', 'Signal Chart', 'Learning Portal', 'Link Portal', 'Utility', 'Circulars'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setDocCategory(cat)}
-                      className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap border transition ${
-                        docCategory === cat
-                          ? 'bg-[#0E2347] text-white border-[#0E2347]'
-                          : 'bg-white text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-
-                {/* 2-Card Preview Row */}
-                <div className="grid grid-cols-2 gap-2">
-                  {filteredDocs.slice(0, 2).map((d) => (
-                    <button
-                      key={d.id}
-                      onClick={() => onPreviewDoc(d)}
-                      className="bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-sm text-left flex items-center gap-2 hover:border-[#D4A13B] transition"
-                    >
-                      {d.previewType === 'image' ? (
-                        <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-slate-200">
-                          {d.dataUrl ? (
-                            <img src={d.dataUrl} alt={d.fileName} className="w-full h-full object-cover" />
-                          ) : (
-                            <TrainPhotoGraphic title={d.fileName} />
-                          )}
-                        </div>
-                      ) : (
-                        <div
-                          className={`w-10 h-11 rounded-lg text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 ${
-                            d.type === 'DRV' ? 'bg-emerald-600' : 'bg-red-600'
-                          }`}
-                        >
-                          {d.type}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-bold text-[#0E2347] line-clamp-2 leading-tight">{d.fileName}</p>
-                        <p className="text-[9.5px] text-slate-400 mt-0.5">{d.size}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Recent Activity */}
-                <div className="bg-white rounded-2xl p-3 border border-slate-200/75 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between text-[12px] font-extrabold">
-                    <span>Recent Activity</span>
-                    <span className="text-[10.5px] text-[#1D428A] font-bold">View All ›</span>
-                  </div>
-                  {recentActivity.slice(0, 2).map((a) => (
-                    <div key={a.id} className="flex items-start gap-2 text-[10.5px] border-t border-slate-100 pt-2">
-                      <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-slate-700 leading-snug">
-                          <span className="font-bold text-[#0E2347]">{a.title}</span> {a.detail}
-                        </p>
-                        <p className="text-[9.5px] text-slate-400">{a.time}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
             </div>
           </div>
