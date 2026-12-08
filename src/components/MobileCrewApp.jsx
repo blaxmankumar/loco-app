@@ -134,9 +134,42 @@ export default function MobileCrewApp({
 
     window.addEventListener('popstate', handleBack);
     window.addEventListener('hashchange', handleBack);
+
+    // Native Capacitor Android Hardware/Gesture Back Button Interceptor
+    let capBackHandle = null;
+    const capApp = window.Capacitor?.Plugins?.App;
+    if (capApp?.addListener) {
+      Promise.resolve(
+        capApp.addListener('backButton', () => {
+          const cur = navStateRef.current;
+          if (cur.showRosterModal) {
+            setShowRosterModal(false);
+            return;
+          }
+          if (cur.docCategory !== 'All') {
+            setDocCategory('All');
+            return;
+          }
+          if (cur.tab !== 'dashboard') {
+            setTab('dashboard');
+            return;
+          }
+          // On Dashboard: minimize instead of abruptly killing the app
+          if (capApp.minimizeApp) {
+            capApp.minimizeApp();
+          }
+        })
+      )
+        .then((h) => {
+          capBackHandle = h;
+        })
+        .catch(() => {});
+    }
+
     return () => {
       window.removeEventListener('popstate', handleBack);
       window.removeEventListener('hashchange', handleBack);
+      if (capBackHandle?.remove) capBackHandle.remove();
     };
   }, []);
 
