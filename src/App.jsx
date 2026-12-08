@@ -77,6 +77,45 @@ function AppWorkspace() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  // Push history state when any modal opens so Android Back closes the modal instead of exiting the app
+  const anyModalOpen =
+    Boolean(previewState.doc || previewState.notice) ||
+    uploadModalOpen ||
+    contactModalData.open ||
+    noticeModalOpen ||
+    incidentModalOpen ||
+    authModalOpen;
+
+  useEffect(() => {
+    if (anyModalOpen) {
+      try {
+        window.history.pushState({ locoModal: true }, '');
+      } catch {
+        // ignore
+      }
+    }
+  }, [anyModalOpen]);
+
+  useEffect(() => {
+    const onModalPopState = () => {
+      if (previewState.doc || previewState.notice) {
+        setPreviewState({ doc: null, notice: null });
+      } else if (uploadModalOpen) {
+        setUploadModalOpen(false);
+      } else if (contactModalData.open) {
+        setContactModalData({ open: false, contact: null });
+      } else if (noticeModalOpen) {
+        setNoticeModalOpen(false);
+      } else if (incidentModalOpen) {
+        setIncidentModalOpen(false);
+      } else if (authModalOpen) {
+        setAuthModalOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onModalPopState);
+    return () => window.removeEventListener('popstate', onModalPopState);
+  }, [previewState, uploadModalOpen, contactModalData.open, noticeModalOpen, incidentModalOpen, authModalOpen]);
+
   const switchMode = (nextMode) => {
     setMode(nextMode);
     const url = new URL(window.location.href);

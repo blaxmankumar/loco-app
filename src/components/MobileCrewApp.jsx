@@ -77,6 +77,63 @@ export default function MobileCrewApp({
   const [showRosterModal, setShowRosterModal] = useState(false);
   const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
 
+  // Android Back-Button & Swipe-Back Navigation Handler (prevents exiting app when backing out of folders/tabs)
+  const navStateRef = React.useRef({ tab, docCategory, showRosterModal });
+  navStateRef.current = { tab, docCategory, showRosterModal };
+
+  const navigateTab = (nextTab) => {
+    if (nextTab !== tab) {
+      try {
+        window.history.pushState({ locoNav: true, tab: nextTab, docCategory: 'All' }, '');
+      } catch {
+        // ignore history errors
+      }
+    }
+    setTab(nextTab);
+    if (nextTab !== 'documents') setDocCategory('All');
+  };
+
+  const openFolder = (cat) => {
+    if (cat !== docCategory) {
+      try {
+        window.history.pushState({ locoNav: true, tab, docCategory: cat }, '');
+      } catch {
+        // ignore history errors
+      }
+    }
+    setDocCategory(cat);
+  };
+
+  useEffect(() => {
+    // Seed an initial history guard entry so first Back press stays inside the app
+    try {
+      if (!window.history.state?.locoGuard) {
+        window.history.replaceState({ locoGuard: true, tab: 'dashboard', docCategory: 'All' }, '');
+      }
+    } catch {
+      // ignore
+    }
+
+    const onPopState = () => {
+      const cur = navStateRef.current;
+      if (cur.showRosterModal) {
+        setShowRosterModal(false);
+        return;
+      }
+      if (cur.docCategory !== 'All') {
+        setDocCategory('All');
+        return;
+      }
+      if (cur.tab !== 'dashboard') {
+        setTab('dashboard');
+        return;
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     const timer = setInterval(() => setCurrentHour(new Date().getHours()), 60000);
     return () => clearInterval(timer);
@@ -230,94 +287,20 @@ export default function MobileCrewApp({
 
               {/* 4-Stat Strip */}
               <div className="bg-white rounded-2xl shadow-card border border-slate-200/70 grid grid-cols-4 divide-x divide-slate-100 py-2.5 px-1">
-                <StatCell icon={Users} iconColor="text-[#1A3F7A]" num={contacts.length} label={t('activeCrew')} onClick={() => setTab('directory')} />
-                <StatCell icon={FileText} iconColor="text-[#D4A13B]" num={notices.length + 3} label={t('noticesToday')} onClick={() => setTab('notices')} />
-                <StatCell icon={Layers} iconColor="text-[#1A3F7A]" num={36 + documents.length} label={t('docsShared')} onClick={() => setTab('documents')} />
+                <StatCell icon={Users} iconColor="text-[#1A3F7A]" num={contacts.length} label={t('activeCrew')} onClick={() => navigateTab('directory')} />
+                <StatCell icon={FileText} iconColor="text-[#D4A13B]" num={notices.length + 3} label={t('noticesToday')} onClick={() => navigateTab('notices')} />
+                <StatCell icon={Layers} iconColor="text-[#1A3F7A]" num={36 + documents.length} label={t('docsShared')} onClick={() => navigateTab('documents')} />
                 <StatCell icon={ShieldCheck} iconColor="text-[#D4A13B]" num="12" label={t('pendingTasks')} onClick={() => setShowRosterModal(true)} />
               </div>
 
               {/* 6 Quick Tiles (3x2) */}
               <div className="grid grid-cols-3 gap-2">
-                <QuickTile icon={Users} label={t('crewDirectory')} tone="navy" onClick={() => setTab('directory')} />
-                <QuickTile icon={Megaphone} label={t('notices')} tone="gold" onClick={() => setTab('notices')} />
-                <QuickTile icon={FolderOpen} label={t('documents')} tone="gold" onClick={() => setTab('documents')} />
-                <QuickTile icon={Phone} label={t('helplines')} tone="gold" onClick={() => setTab('profile')} />
+                <QuickTile icon={Users} label={t('crewDirectory')} tone="navy" onClick={() => navigateTab('directory')} />
+                <QuickTile icon={Megaphone} label={t('notices')} tone="gold" onClick={() => navigateTab('notices')} />
+                <QuickTile icon={FolderOpen} label={t('documents')} tone="gold" onClick={() => navigateTab('documents')} />
+                <QuickTile icon={Phone} label={t('helplines')} tone="gold" onClick={() => navigateTab('profile')} />
                 <QuickTile icon={Calendar} label={t('shiftRoster')} tone="gold" onClick={() => setShowRosterModal(true)} />
                 <QuickTile icon={AlertTriangle} label={t('reportIncident')} tone="amber" onClick={onOpenIncidentModal} />
-              </div>
-
-              {/* Operational Alert Banner */}
-              <div className="rounded-2xl bg-gradient-to-r from-[#FFF6EB] to-[#FFFDF8] border border-amber-200/80 border-l-4 border-l-red-600 p-3 flex items-center justify-between gap-2 shadow-sm">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[12.5px] font-extrabold text-[#9A2B1D]">
-                      {alerts[0]?.title || 'Operational Alert'}
-                    </p>
-                    <p className="text-[11px] text-slate-700 leading-snug line-clamp-2">
-                      {alerts[1]?.message || 'Track maintenance on Route B-12 from 11:00 – 15:00.'}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-              </div>
-
-              {/* Today's Duty + Recent Notices */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  onClick={() => setShowRosterModal(true)}
-                  className="rounded-2xl bg-gradient-to-br from-[#163366] to-[#0B1C3A] text-white p-3 text-left flex flex-col justify-between relative overflow-hidden shadow-card"
-                >
-                  <div className="flex items-center justify-between text-[11.5px] font-bold">
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#F3D27A]" /> Today&apos;s Duty
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 opacity-70" />
-                  </div>
-                  <div className="my-2">
-                    <div className="text-[17px] font-extrabold tracking-tight">08:00 – 16:00</div>
-                    <div className="text-[10.5px] font-bold text-[#F3D27A] mt-0.5 truncate">
-                      🚆 12859 Gitanjali Exp
-                    </div>
-                    <div className="text-[9.5px] text-blue-200/90 flex items-center gap-1 mt-0.5 truncate">
-                      <MapPin className="w-3 h-3 text-[#F3D27A] shrink-0" /> WAP-7 #30412 · SCL
-                    </div>
-                  </div>
-                  <span className="self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-                    On Duty
-                  </span>
-                </button>
-
-                <div className="rounded-2xl bg-white border border-slate-200/70 p-3 shadow-card flex flex-col">
-                  <button
-                    onClick={() => setTab('notices')}
-                    className="flex items-center justify-between text-[11.5px] font-extrabold text-[#0E2347] mb-2"
-                  >
-                    <span className="flex items-center gap-1">
-                      <Megaphone className="w-3.5 h-3.5 text-[#D4A13B]" /> Recent Notices
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                  </button>
-                  <div className="space-y-2 flex-1">
-                    {notices.slice(0, 3).map((n) => (
-                      <button
-                        key={n.id}
-                        onClick={() => onPreviewNotice(n)}
-                        className="w-full text-left flex items-start gap-1.5 group"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#D4A13B] mt-1.5 shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-[10.5px] font-bold text-[#0E2347] truncate group-hover:text-[#C8922A]">
-                            {n.title}
-                          </p>
-                          <p className="text-[9.5px] text-slate-400">{n.timeLabel}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               {/* Recent Documents + Emergency Helplines */}
@@ -992,7 +975,7 @@ export default function MobileCrewApp({
                       return (
                         <button
                           key={cat}
-                          onClick={() => setDocCategory(cat)}
+                          onClick={() => openFolder(cat)}
                           className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#F7F9FC] text-[#0E2347] border-slate-200/80 hover:border-[#D4A13B] flex items-center justify-between gap-1"
                         >
                           <span className="truncate">📁 {cat}</span>
@@ -1021,7 +1004,7 @@ export default function MobileCrewApp({
                       return (
                         <button
                           key={cat}
-                          onClick={() => setDocCategory(cat)}
+                          onClick={() => openFolder(cat)}
                           className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#EFF5FF] text-[#0E2347] border-blue-200/80 hover:border-[#0E2347] flex items-center justify-between gap-1"
                         >
                           <span className="truncate">🚆 {cat}</span>
@@ -1058,7 +1041,7 @@ export default function MobileCrewApp({
                             if (cat === 'Contacts') {
                               setTab('directory');
                             } else {
-                              setDocCategory(cat);
+                              openFolder(cat);
                             }
                           }}
                           className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#FDF9EE] text-[#0E2347] border-[#D4A13B]/35 hover:border-[#D4A13B] flex items-center justify-between gap-1"
@@ -1082,7 +1065,7 @@ export default function MobileCrewApp({
                       return (
                         <button
                           key={cat}
-                          onClick={() => setDocCategory(cat)}
+                          onClick={() => openFolder(cat)}
                           className="px-3 py-3 rounded-xl text-[11.5px] font-extrabold text-center border transition bg-[#F5F3FF] text-[#0E2347] border-indigo-200 hover:border-[#0E2347]"
                         >
                           📊 {cat} {count > 0 ? `(${count})` : ''}
@@ -1279,7 +1262,7 @@ export default function MobileCrewApp({
           return (
             <button
               key={item.id}
-              onClick={() => setTab(item.id)}
+              onClick={() => navigateTab(item.id)}
               className={`flex flex-col items-center justify-center py-1 rounded-xl transition relative ${
                 active ? 'text-[#0E2347]' : 'text-slate-400 hover:text-slate-600'
               }`}
