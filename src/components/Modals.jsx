@@ -413,6 +413,7 @@ export function UploadDocModal({ defaultCategory = 'G&SR', onSave, onClose }) {
   const [category, setCategory] = useState(defaultCategory || 'G&SR');
   const [fileMeta, setFileMeta] = useState(null);
   const [readingFile, setReadingFile] = useState(false);
+  const [showLinkInput, setShowLinkInput] = useState(false);
 
   const handleFile = (e) => {
     const file = e.target.files?.[0];
@@ -464,28 +465,40 @@ export function UploadDocModal({ defaultCategory = 'G&SR', onSave, onClose }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Select File (PDF, Photo, Video, DOCX)</label>
-          <input
-            type="file"
-            accept=".pdf,.doc,.docx,image/*,video/*"
-            onChange={handleFile}
-            className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#D4A13B] file:text-[#0E2347] hover:file:brightness-95"
-          />
-          {fileMeta && (
-            <p className="text-xs text-emerald-700 font-medium mt-1.5">
-              Ready: {fileMeta.fileName} ({fileMeta.size})
-            </p>
-          )}
+          <label className="block text-xs font-semibold text-slate-600 mb-1.5">1. Select File from Device (PDF, Photo, Video)</label>
+          <label className="flex flex-col items-center justify-center gap-1.5 w-full p-4 rounded-xl border-2 border-dashed border-[#D4A13B] bg-[#FDF9EE] cursor-pointer hover:bg-[#FAF2DC] transition text-center">
+            <Upload className="w-6 h-6 text-[#0E2347]" />
+            <span className="text-xs font-extrabold text-[#0E2347]">
+              {fileMeta ? `✓ ${fileMeta.fileName} (${fileMeta.size})` : 'Tap here to pick PDF, Photo or Video'}
+            </span>
+            <span className="text-[10.5px] text-slate-500">
+              Directly uploads to LOCO Cloud for all approved crew to download
+            </span>
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,image/*,video/*"
+              onChange={handleFile}
+              className="hidden"
+            />
+          </label>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Or Paste Web Link / Learning Portal / Drive Link</label>
-          <input
-            type="url"
-            value={externalUrl}
-            onChange={(e) => setExternalUrl(e.target.value)}
-            placeholder="https://... (Portal, Drive, YouTube or PDF URL)"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#D4A13B]/50"
-          />
+          <button
+            type="button"
+            onClick={() => setShowLinkInput((v) => !v)}
+            className="text-xs font-bold text-[#1A3F7A] hover:underline"
+          >
+            {showLinkInput ? '− Hide Web / Portal Link option' : '+ Or paste a Web / Portal / Drive link instead (optional)'}
+          </button>
+          {showLinkInput && (
+            <input
+              type="url"
+              value={externalUrl}
+              onChange={(e) => setExternalUrl(e.target.value)}
+              placeholder="https://... (Portal, Drive, YouTube or PDF URL)"
+              className="mt-1.5 w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#D4A13B]/50"
+            />
+          )}
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">Vault Category</label>

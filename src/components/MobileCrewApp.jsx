@@ -72,6 +72,7 @@ export default function MobileCrewApp({
   const [dirSegment, setDirSegment] = useState('crew');
   const [dirDivision, setDirDivision] = useState('All');
   const [dirLobby, setDirLobby] = useState('All');
+  const [dirStation, setDirStation] = useState('All');
   const [dirRole, setDirRole] = useState('All');
   const [dirLimit, setDirLimit] = useState(120);
   const [showRosterModal, setShowRosterModal] = useState(false);
@@ -152,16 +153,22 @@ export default function MobileCrewApp({
 
   const priorityNotice = notices.find((n) => n.priority) || notices[0];
 
+  const availableStations = useMemo(() => {
+    const set = new Set(contacts.map((c) => (c.station || '').trim().toUpperCase()).filter(Boolean));
+    return Array.from(set).sort();
+  }, [contacts]);
+
   const filteredContacts = useMemo(() => {
     const q = dirSearch.trim().toLowerCase();
     return contacts.filter((c) => {
       if (dirDivision !== 'All' && !(c.division || '').toLowerCase().includes(dirDivision.toLowerCase())) return false;
       if (dirLobby !== 'All' && (c.lobby || '') !== dirLobby && !dirLobby.toLowerCase().includes(`(${(c.station || '').toLowerCase()})`)) return false;
+      if (dirStation !== 'All' && (c.station || '').trim().toUpperCase() !== dirStation) return false;
       if (dirRole !== 'All' && c.role !== dirRole) return false;
       if (!q) return true;
       return `${c.name} ${c.employeeId || ''} ${c.designation || ''} ${c.station} ${c.lobby || ''} ${c.phone} ${c.division} ${c.role}`.toLowerCase().includes(q);
     });
-  }, [contacts, dirDivision, dirLobby, dirRole, dirSearch]);
+  }, [contacts, dirDivision, dirLobby, dirStation, dirRole, dirSearch]);
 
   const filteredDocs = useMemo(() => {
     if (docCategory === 'All') return documents;
@@ -448,6 +455,16 @@ export default function MobileCrewApp({
                   <option value="All">All Lobbies</option>
                   {visibleLobbies.map((l) => (
                     <option key={l} value={l}>{l}</option>
+                  ))}
+                </select>
+                <select
+                  value={dirStation}
+                  onChange={(e) => setDirStation(e.target.value)}
+                  className="px-2 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold"
+                >
+                  <option value="All">All Stations</option>
+                  {availableStations.map((st) => (
+                    <option key={st} value={st}>{st}</option>
                   ))}
                 </select>
                 <select
