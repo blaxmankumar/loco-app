@@ -852,36 +852,6 @@ export default function MobileCrewApp({
               </svg>
             </div>
             <div className="px-3.5 pt-2 space-y-2.5">
-              {/* Featured Official SECR Google Drive Documents Hub */}
-              <a
-                href={OFFICIAL_DRIVE_DOCS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="block rounded-2xl bg-gradient-to-br from-[#0E2347] via-[#17366B] to-[#0B1C3A] text-white p-3.5 border border-[#D4A13B]/45 shadow-card hover:brightness-105 transition"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#D4A13B]/20 border border-[#F3D27A]/40 text-[#F3D27A] flex items-center justify-center shrink-0">
-                      <FolderOpen className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[9px] font-extrabold uppercase tracking-wider">
-                        Official Google Drive
-                      </span>
-                      <p className="text-[12.5px] font-extrabold text-white truncate mt-0.5">
-                        SECR All Folders &amp; Railway Files
-                      </p>
-                      <p className="text-[10px] text-blue-200/85 truncate">
-                        Circulars, Manuals, Safety Orders &amp; Important Docs
-                      </p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D4A13B] to-[#F3D27A] text-[#0E2347] text-[10.5px] font-extrabold inline-flex items-center gap-1 shrink-0">
-                    Open <ExternalLink className="w-3 h-3" />
-                  </span>
-                </div>
-              </a>
-
               {/* OPEN FOLDER VIEW (When any folder is tapped!) */}
               {docCategory !== 'All' ? (
                 <div className="space-y-2.5">
