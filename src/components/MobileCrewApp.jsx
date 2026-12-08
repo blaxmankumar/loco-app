@@ -78,14 +78,14 @@ export default function MobileCrewApp({
   const [showRosterModal, setShowRosterModal] = useState(false);
   const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
 
-  // Android Back-Button & Swipe-Back Navigation Handler (prevents exiting app when backing out of folders/tabs)
+  // Android WebView Back-Button Fix: real #hash URLs ensure webView.canGoBack() === true in Capacitor APK
   const navStateRef = React.useRef({ tab, docCategory, showRosterModal });
   navStateRef.current = { tab, docCategory, showRosterModal };
 
   const navigateTab = (nextTab) => {
     if (nextTab !== tab) {
       try {
-        window.history.pushState({ locoNav: true, tab: nextTab, docCategory: 'All' }, '');
+        window.history.pushState({ locoNav: true, tab: nextTab, docCategory: 'All' }, '', `#tab=${encodeURIComponent(nextTab)}`);
       } catch {
         // ignore history errors
       }
@@ -97,7 +97,7 @@ export default function MobileCrewApp({
   const openFolder = (cat) => {
     if (cat !== docCategory) {
       try {
-        window.history.pushState({ locoNav: true, tab, docCategory: cat }, '');
+        window.history.pushState({ locoNav: true, tab, docCategory: cat }, '', `#folder=${encodeURIComponent(cat)}`);
       } catch {
         // ignore history errors
       }
@@ -106,16 +106,17 @@ export default function MobileCrewApp({
   };
 
   useEffect(() => {
-    // Seed an initial history guard entry so first Back press stays inside the app
+    // Seed a real #home hash entry so Android WebView canGoBack() is true on first Back press
     try {
-      if (!window.history.state?.locoGuard) {
-        window.history.replaceState({ locoGuard: true, tab: 'dashboard', docCategory: 'All' }, '');
+      if (!window.location.hash || window.location.hash === '#') {
+        window.history.replaceState({ locoBase: true, tab: 'dashboard', docCategory: 'All' }, '', '#base');
+        window.history.pushState({ locoGuard: true, tab: 'dashboard', docCategory: 'All' }, '', '#home');
       }
     } catch {
       // ignore
     }
 
-    const onPopState = () => {
+    const handleBack = () => {
       const cur = navStateRef.current;
       if (cur.showRosterModal) {
         setShowRosterModal(false);
@@ -131,8 +132,12 @@ export default function MobileCrewApp({
       }
     };
 
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', handleBack);
+    window.addEventListener('hashchange', handleBack);
+    return () => {
+      window.removeEventListener('popstate', handleBack);
+      window.removeEventListener('hashchange', handleBack);
+    };
   }, []);
 
   useEffect(() => {
@@ -1092,43 +1097,6 @@ export default function MobileCrewApp({
                   </div>
                 )}
               </div>
-
-              {documents.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => onPreviewDoc(d)}
-                  className="w-full text-left bg-white rounded-2xl p-3 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2.5"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className={`w-10 h-10 rounded-xl text-[10px] font-extrabold text-white flex items-center justify-center shrink-0 ${
-                        d.type === 'DRV'
-                          ? 'bg-emerald-600'
-                          : d.type === 'PDF'
-                          ? 'bg-red-600'
-                          : d.type === 'VID'
-                          ? 'bg-purple-600'
-                          : d.type === 'IMG'
-                          ? 'bg-sky-500'
-                          : 'bg-[#1A3F7A]'
-                      }`}
-                    >
-                      {d.type}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[12.5px] font-bold text-[#0E2347] truncate">{d.fileName}</p>
-                      <p className="text-[10.5px] text-slate-500 truncate">
-                        {d.category} · {d.size} · {d.uploader}
-                      </p>
-                    </div>
-                  </div>
-                  {d.externalUrl ? (
-                    <ExternalLink className="w-4 h-4 text-[#D4A13B] shrink-0" />
-                  ) : (
-                    <Download className="w-4 h-4 text-slate-400 shrink-0" />
-                  )}
-                </button>
-              ))}
               </>
               )}
             </div>

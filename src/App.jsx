@@ -89,7 +89,7 @@ function AppWorkspace() {
   useEffect(() => {
     if (anyModalOpen) {
       try {
-        window.history.pushState({ locoModal: true }, '');
+        window.history.pushState({ locoModal: true }, '', '#modal');
       } catch {
         // ignore
       }
