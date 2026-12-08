@@ -541,7 +541,7 @@ export function UploadDocModal({ defaultCategory = 'G&SR', onSave, onClose }) {
               <option>Others</option>
             </optgroup>
             <optgroup label="CBC">
-              <option>LP Dashboard</option>
+              <option>Crew Dashboard</option>
               <option>CLI Dashboard</option>
             </optgroup>
           </select>

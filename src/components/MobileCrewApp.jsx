@@ -76,6 +76,41 @@ export default function MobileCrewApp({
   const [dirRole, setDirRole] = useState('All');
   const [dirLimit, setDirLimit] = useState(120);
   const [showRosterModal, setShowRosterModal] = useState(false);
+  const [crewDashProfile, setCrewDashProfile] = useState(() => {
+    try {
+      const saved = localStorage.getItem('loco_crew_dashboard_profile');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return {
+      name: '',
+      crewId: '',
+      fatherName: '',
+      crewType: 'Loco Pilot (Mail/Express)',
+      designation: '',
+      hq: 'Bilaspur (BSP)',
+      dob: '',
+      maritalStatus: 'Married',
+      traction: 'Electric',
+      uid: '',
+      gradePay: '',
+      bloodGroup: 'O+',
+      cliName: '',
+      appointmentDate: '',
+      lastPromotion: '',
+      address: '',
+      pmeDate: '',
+      pmeDue: '',
+      retDate: '',
+      retDue: '',
+      asigDate: '',
+      asigDue: '',
+      kavachDate: '',
+      kavachDue: '',
+    };
+  });
+  const [editingCrewDash, setEditingCrewDash] = useState(false);
   const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
 
   // Android WebView Back-Button Fix: real #hash URLs ensure webView.canGoBack() === true in Capacitor APK
@@ -779,6 +814,95 @@ export default function MobileCrewApp({
                     </div>
                   </div>
 
+                  {/* CREW DASHBOARD PROFILE CARD (Name, Crew ID, Father's Name, Crew Type, HQ, DOB) */}
+                  {docCategory === 'Crew Dashboard' && (
+                    <div className="bg-white rounded-2xl p-3.5 border border-[#D4A13B]/45 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-[13px] font-extrabold text-[#0E2347]">Crew Details</p>
+                          <p className="text-[10px] text-slate-500">CBC Crew Dashboard Record</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (editingCrewDash) {
+                              try {
+                                localStorage.setItem('loco_crew_dashboard_profile', JSON.stringify(crewDashProfile));
+                              } catch {
+                                // ignore
+                              }
+                            }
+                            setEditingCrewDash((v) => !v);
+                          }}
+                          className="px-3 py-1 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
+                        >
+                          {editingCrewDash ? 'Save' : 'Edit'}
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { key: 'name', label: 'Name', fallback: currentUser?.name || 'LOCO Crew', placeholder: 'Full Name' },
+                          { key: 'crewId', label: 'Crew ID', fallback: currentUser?.employeeId || 'BSP-LP-001', placeholder: 'e.g. BSP1042' },
+                          { key: 'fatherName', label: "Father's Name", fallback: '—', placeholder: "Father's Name" },
+                          { key: 'crewType', label: 'Crew Type', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'LP / ALP / CLI' },
+                          { key: 'designation', label: 'Designation', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'e.g. Sr. LP Goods' },
+                          { key: 'hq', label: 'HQ', fallback: currentUser?.lobby || 'Bilaspur (BSP)', placeholder: 'Headquarters' },
+                          { key: 'dob', label: 'DOB', fallback: '—', isDate: true },
+                          { key: 'maritalStatus', label: 'Marital Status', fallback: 'Married', options: ['Married', 'Unmarried'] },
+                          { key: 'traction', label: 'Traction', fallback: 'Electric', options: ['Electric', 'Diesel', 'Electric / Diesel'] },
+                          { key: 'uid', label: 'UID', fallback: '—', placeholder: 'Enter UID' },
+                          { key: 'gradePay', label: 'Grade Pay', fallback: '—', placeholder: 'e.g. 4200' },
+                          { key: 'bloodGroup', label: 'Blood Group', fallback: 'O+', options: ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] },
+                          { key: 'cliName', label: 'CLI Name', fallback: '—', placeholder: 'CLI Full Name' },
+                          { key: 'appointmentDate', label: 'Appointment Date', fallback: '—', isDate: true },
+                          { key: 'lastPromotion', label: 'Last Promotion', fallback: '—', isDate: true },
+                          { key: 'address', label: 'Address', fallback: '—', placeholder: 'Full Residential Address', full: true },
+                          { key: 'pmeDate', label: 'PME Done', fallback: '—', isDate: true },
+                          { key: 'pmeDue', label: 'PME Due', fallback: '—', isDate: true },
+                          { key: 'retDate', label: 'RET Done', fallback: '—', isDate: true },
+                          { key: 'retDue', label: 'RET Due', fallback: '—', isDate: true },
+                          { key: 'asigDate', label: 'ASIG Done', fallback: '—', isDate: true },
+                          { key: 'asigDue', label: 'ASIG Due', fallback: '—', isDate: true },
+                          { key: 'kavachDate', label: 'Kavach Done', fallback: '—', isDate: true },
+                          { key: 'kavachDue', label: 'Kavach Due', fallback: '—', isDate: true },
+                        ].map((f) => (
+                          <div key={f.key} className={`p-2.5 rounded-xl bg-[#F7F9FC] border border-slate-200/80 ${f.full ? 'col-span-2' : ''}`}>
+                            <p className="text-[9.5px] font-bold text-slate-500 uppercase tracking-wide">{f.label}</p>
+                            {editingCrewDash ? (
+                              f.options ? (
+                                <select
+                                  value={crewDashProfile[f.key] || f.fallback}
+                                  onChange={(e) =>
+                                    setCrewDashProfile((prev) => ({ ...prev, [f.key]: e.target.value }))
+                                  }
+                                  className="mt-1 w-full px-2 py-1 text-[11.5px] font-bold text-[#0E2347] bg-white rounded-lg border border-slate-300 focus:outline-none focus:border-[#0E2347]"
+                                >
+                                  {f.options.map((opt) => (
+                                    <option key={opt} value={opt}>{opt}</option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  type={f.isDate ? 'date' : 'text'}
+                                  value={crewDashProfile[f.key] ?? ''}
+                                  onChange={(e) =>
+                                    setCrewDashProfile((prev) => ({ ...prev, [f.key]: e.target.value }))
+                                  }
+                                  placeholder={f.placeholder || ''}
+                                  className="mt-1 w-full px-2 py-1 text-[11.5px] font-bold text-[#0E2347] bg-white rounded-lg border border-slate-300 focus:outline-none focus:border-[#0E2347]"
+                                />
+                              )
+                            ) : (
+                              <p className="text-[12px] font-extrabold text-[#0E2347] mt-0.5 truncate">
+                                {crewDashProfile[f.key] || f.fallback}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {documents.filter((d) => d.category === docCategory).length === 0 ? (
                     <div className="bg-white rounded-2xl p-6 border border-dashed border-slate-300 text-center space-y-2.5">
                       <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F3F6FB] flex items-center justify-center text-[#1A3F7A]">
@@ -982,7 +1106,7 @@ export default function MobileCrewApp({
 
                 {vaultGroup === 'CBC' && (
                   <div className="grid grid-cols-2 gap-2">
-                    {['LP Dashboard', 'CLI Dashboard'].map((cat) => {
+                    {['Crew Dashboard', 'CLI Dashboard'].map((cat) => {
                       const count = documents.filter((d) => d.category === cat).length;
                       return (
                         <button
