@@ -65,7 +65,7 @@ export default function MobileCrewApp({
     captureRealGps,
   } = useAppState();
   const [tab, setTab] = useState(initialTab);
-  const [hubSegment, setHubSegment] = useState('notices');
+  const [hubSegment, setHubSegment] = useState('Operations');
   const [vaultGroup, setVaultGroup] = useState('Rulebooks');
   const [docCategory, setDocCategory] = useState('All');
   const [dirSearch, setDirSearch] = useState('');
@@ -636,57 +636,91 @@ export default function MobileCrewApp({
             </div>
 
             <div className="px-3.5 pt-2 space-y-3">
-              {/* Priority Notice Banner */}
-              {priorityNotice && (
-                <button
-                  onClick={() => onPreviewNotice(priorityNotice)}
-                  className="w-full text-left rounded-2xl overflow-hidden border border-[#D4A13B]/40 shadow-card flex bg-gradient-to-r from-[#FFF9EB] via-[#FDF5E1] to-[#122C5A]"
-                >
-                  <div className="flex-1 p-3 border-l-4 border-[#D4A13B]">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 text-[10px] font-extrabold">
-                      <AlertTriangle className="w-3 h-3" /> Priority Notice
-                    </span>
-                    <h3 className="font-extrabold text-[13.5px] text-[#0E2347] mt-1 leading-snug">
-                      {priorityNotice.title}
-                    </h3>
-                    <p className="text-[10.5px] text-slate-600 mt-0.5 line-clamp-2">{priorityNotice.body}</p>
-                  </div>
-                  <div className="w-20 bg-gradient-to-b from-[#163366] to-[#0B1C3A] flex flex-col items-center justify-center text-[#F3D27A] px-2 shrink-0">
-                    <Calendar className="w-7 h-7" />
-                    <ChevronRight className="w-4 h-4 text-white mt-1" />
-                  </div>
-                </button>
-              )}
-
-              {/* All Notices List */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[13px] font-extrabold text-[#0E2347]">All Notices ({notices.length})</h3>
-                </div>
-                {notices.map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => onPreviewNotice(n)}
-                    className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-[#D4A13B]"
+              {/* 3-Option Segmented Tabs: Operations | Safety Alert | Recent Activity */}
+              <div className="bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-3 gap-1">
+                {['Operations', 'Safety Alert', 'Recent Activity'].map((seg) => (
+                  <button
+                    key={seg}
+                    onClick={() => setHubSegment(seg)}
+                    className={`py-2 px-1 rounded-xl text-[10.5px] font-extrabold transition truncate ${
+                      hubSegment === seg
+                        ? 'bg-[#0E2347] text-[#F3D27A] shadow-sm'
+                        : 'text-slate-600 hover:text-[#0E2347]'
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
-                        <p className="text-[10px] text-slate-400">{n.date}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FDF4DF] text-[#9A6D1B]">
-                        {n.category}
-                      </span>
-                      <Download className="w-3.5 h-3.5 text-slate-400" />
-                    </div>
-                  </div>
+                    {seg}
+                  </button>
                 ))}
               </div>
+
+              {hubSegment === 'Operations' && (
+                <div className="space-y-2">
+                  <h3 className="text-[13px] font-extrabold text-[#0E2347]">Operations Notices</h3>
+                  {notices
+                    .filter((n) => (n.category || '').toLowerCase() !== 'safety')
+                    .map((n) => (
+                      <div
+                        key={n.id}
+                        onClick={() => onPreviewNotice(n)}
+                        className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-[#D4A13B]"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
+                            <p className="text-[10px] text-slate-400">{n.date}</p>
+                          </div>
+                        </div>
+                        <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              {hubSegment === 'Safety Alert' && (
+                <div className="space-y-2">
+                  <h3 className="text-[13px] font-extrabold text-[#0E2347]">Safety Alerts</h3>
+                  {notices
+                    .filter((n) => (n.category || '').toLowerCase() === 'safety' || n.priority)
+                    .map((n) => (
+                      <div
+                        key={n.id}
+                        onClick={() => onPreviewNotice(n)}
+                        className="bg-white rounded-xl p-2.5 border border-red-200/80 border-l-4 border-l-red-600 shadow-sm flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                            <AlertTriangle className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
+                            <p className="text-[10px] text-slate-500 line-clamp-1">{n.body}</p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              {hubSegment === 'Recent Activity' && (
+                <div className="bg-white rounded-2xl p-3 border border-slate-200/75 shadow-sm space-y-2.5">
+                  <h3 className="text-[13px] font-extrabold text-[#0E2347]">Recent Activity</h3>
+                  {recentActivity.map((a) => (
+                    <div key={a.id} className="flex items-start gap-2.5 text-[11px] border-t border-slate-100 pt-2">
+                      <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <p className="text-slate-700 leading-snug">
+                          <span className="font-bold text-[#0E2347]">{a.title}</span> {a.detail}
+                        </p>
+                        <p className="text-[9.5px] text-slate-400 mt-0.5">{a.time}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
