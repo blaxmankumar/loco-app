@@ -113,6 +113,42 @@ export default function MobileCrewApp({
   const [editingCrewDash, setEditingCrewDash] = useState(false);
   const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
 
+  // 5-Day Due Date Alert Engine (PME, RET, ASIG, Kavach)
+  const upcomingDueAlerts = useMemo(() => {
+    const items = [
+      { key: 'pmeDue', label: 'PME' },
+      { key: 'retDue', label: 'RET' },
+      { key: 'asigDue', label: 'ASIG' },
+      { key: 'kavachDue', label: 'Kavach' },
+    ];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const list = [];
+    items.forEach(({ key, label }) => {
+      const val = crewDashProfile[key];
+      if (!val) return;
+      const due = new Date(val);
+      if (Number.isNaN(due.getTime())) return;
+      due.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays <= 5) {
+        list.push({
+          key,
+          label,
+          date: val,
+          diffDays,
+          text:
+            diffDays < 0
+              ? `${label} Overdue by ${Math.abs(diffDays)} day(s) (${val})`
+              : diffDays === 0
+              ? `${label} Due TODAY (${val})`
+              : `${label} Due in ${diffDays} day(s) (${val})`,
+        });
+      }
+    });
+    return list;
+  }, [crewDashProfile]);
+
   // Android WebView Back-Button Fix: real #hash URLs ensure webView.canGoBack() === true in Capacitor APK
   const navStateRef = React.useRef({ tab, docCategory, showRosterModal });
   navStateRef.current = { tab, docCategory, showRosterModal };
@@ -344,6 +380,31 @@ export default function MobileCrewApp({
             </div>
 
             <div className="px-3.5 -mt-1 space-y-3">
+              {/* 5-Day Due Date Alert Banner on Home Dashboard (PME, RET, ASIG, Kavach) */}
+              {upcomingDueAlerts.length > 0 && (
+                <button
+                  onClick={() => {
+                    navigateTab('documents');
+                    setVaultGroup('CBC');
+                    openFolder('Crew Dashboard');
+                  }}
+                  className="w-full text-left rounded-2xl bg-gradient-to-r from-red-600 to-amber-600 text-white px-3.5 py-2.5 shadow-md flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-start gap-2 min-w-0">
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-[#F3D27A] mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-[11.5px] font-extrabold">
+                        ⚠️ Due Date Alert ({upcomingDueAlerts.length})
+                      </p>
+                      <p className="text-[10.5px] text-white/95 truncate">
+                        {upcomingDueAlerts.map((a) => a.text).join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 shrink-0" />
+                </button>
+              )}
+
               {/* Live Admin Approval Notification Banner (visible ONLY to Admin!) */}
               {onSwitchToAdmin && pendingApprovals.length > 0 && (
                 <button
