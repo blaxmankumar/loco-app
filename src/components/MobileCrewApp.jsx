@@ -359,6 +359,21 @@ export default function MobileCrewApp({
   const [newNoticeTitle, setNewNoticeTitle] = useState('');
   const [newNoticeBody, setNewNoticeBody] = useState('');
   const [newNoticeCat, setNewNoticeCat] = useState('Safety');
+  const [newNoticeFileName, setNewNoticeFileName] = useState('');
+  const [newNoticeFileUrl, setNewNoticeFileUrl] = useState('');
+
+  const handleNoticeFilePick = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setNewNoticeFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setNewNoticeFileUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleAddNotice = (e) => {
     e.preventDefault();
@@ -373,6 +388,8 @@ export default function MobileCrewApp({
       date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
       issuedBy: currentUser?.name || 'Admin',
       division: currentUser?.division || 'Bilaspur',
+      fileName: newNoticeFileName || undefined,
+      fileUrl: newNoticeFileUrl || undefined,
     };
     const next = [entry, ...customNotices];
     setCustomNotices(next);
@@ -383,6 +400,8 @@ export default function MobileCrewApp({
     }
     setNewNoticeTitle('');
     setNewNoticeBody('');
+    setNewNoticeFileName('');
+    setNewNoticeFileUrl('');
     setShowAddNoticeForm(false);
   };
 
@@ -1004,6 +1023,15 @@ export default function MobileCrewApp({
                         rows={2}
                         className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
                       />
+                      <label className="block w-full px-2.5 py-2 rounded-lg border border-dashed border-[#0E2347]/40 bg-white text-[11px] font-bold text-[#0E2347] cursor-pointer text-center">
+                        {newNoticeFileName ? `📎 ${newNoticeFileName}` : '📎 Upload PDF / Photo / Video (Optional)'}
+                        <input
+                          type="file"
+                          accept=".pdf,image/*,video/*"
+                          onChange={handleNoticeFilePick}
+                          className="hidden"
+                        />
+                      </label>
                       <button
                         type="submit"
                         className="w-full py-1.5 rounded-lg bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold"
