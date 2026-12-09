@@ -594,9 +594,9 @@ export default function MobileCrewApp({
               </div>
 
               {/* Curved gold + white bottom swoop */}
-              <svg viewBox="0 0 390 26" className="w-full absolute bottom-0 left-0 right-0" preserveAspectRatio="none">
+              <svg viewBox="0 0 390 26" className="w-full absolute -bottom-px left-0 right-0 block" preserveAspectRatio="none">
                 <path d="M0,18 Q240,28 390,2 L390,26 L0,26 Z" fill="#D4A13B" />
-                <path d="M0,22 Q245,30 390,9 L390,26 L0,26 Z" fill="#F3F6FB" />
+                <path d="M0,22 Q245,30 390,9 L390,26 L0,26 Z" fill="#F2F5FA" />
               </svg>
             </div>
 
