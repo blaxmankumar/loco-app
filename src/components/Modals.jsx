@@ -510,6 +510,7 @@ export function UploadDocModal({ defaultCategory = 'G&SR', onSave, onClose }) {
             <optgroup label="Rulebooks">
               <option>G&amp;SR</option>
               <option>Accident Manual</option>
+              <option>BWM</option>
               <option>WTT</option>
               <option>Traffic Rules</option>
               <option>Circulars</option>

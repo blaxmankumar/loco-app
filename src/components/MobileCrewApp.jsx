@@ -1039,24 +1039,54 @@ export default function MobileCrewApp({
               {hubSegment === 'Operations' && (
                 <div className="space-y-2">
                   <h3 className="text-[13px] font-extrabold text-[#0E2347]">Operations Notices</h3>
-                  {notices
-                    .filter((n) => (n.category || '').toLowerCase() !== 'safety')
+                  {allNotices
+                    .filter((n) => {
+                      const c = (n.category || '').toLowerCase();
+                      return c !== 'safety' && c !== 'activity';
+                    })
                     .map((n) => (
                       <div
                         key={n.id}
                         onClick={() => onPreviewNotice(n)}
-                        className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm flex items-center justify-between gap-2 cursor-pointer hover:border-[#D4A13B]"
+                        className="bg-white rounded-xl p-2.5 border border-slate-200/75 shadow-sm space-y-1.5 cursor-pointer hover:border-[#D4A13B]"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4" />
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center shrink-0">
+                              <FileText className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
+                              <p className="text-[10px] text-slate-400">{n.date}</p>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
-                            <p className="text-[10px] text-slate-400">{n.date}</p>
-                          </div>
+                          <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         </div>
-                        <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        {(n.fileUrl || n.linkUrl) && (
+                          <div className="flex items-center gap-2 pt-1 pl-10 flex-wrap" onClick={(e) => e.stopPropagation()}>
+                            {n.fileUrl && (
+                              <a
+                                href={n.fileUrl}
+                                download={n.fileName || `${n.title}.pdf`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
+                              >
+                                📎 {n.fileName || 'Open File'}
+                              </a>
+                            )}
+                            {n.linkUrl && (
+                              <a
+                                href={n.linkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-extrabold"
+                              >
+                                🔗 Open Link
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                 </div>
@@ -1071,18 +1101,45 @@ export default function MobileCrewApp({
                       <div
                         key={n.id}
                         onClick={() => onPreviewNotice(n)}
-                        className="bg-white rounded-xl p-2.5 border border-red-200/80 border-l-4 border-l-red-600 shadow-sm flex items-center justify-between gap-2 cursor-pointer"
+                        className="bg-white rounded-xl p-2.5 border border-red-200/80 border-l-4 border-l-red-600 shadow-sm space-y-1.5 cursor-pointer"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                            <AlertTriangle className="w-4 h-4" />
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                              <AlertTriangle className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
+                              <p className="text-[10px] text-slate-500 line-clamp-1">{n.body || n.description}</p>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-[#0E2347] truncate">{n.title}</p>
-                            <p className="text-[10px] text-slate-500 line-clamp-1">{n.body}</p>
-                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                         </div>
-                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        {(n.fileUrl || n.linkUrl) && (
+                          <div className="flex items-center gap-2 pt-1 pl-10 flex-wrap" onClick={(e) => e.stopPropagation()}>
+                            {n.fileUrl && (
+                              <a
+                                href={n.fileUrl}
+                                download={n.fileName || `${n.title}.pdf`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
+                              >
+                                📎 {n.fileName || 'Open File'}
+                              </a>
+                            )}
+                            {n.linkUrl && (
+                              <a
+                                href={n.linkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-extrabold"
+                              >
+                                🔗 Open Link
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                 </div>
@@ -1091,6 +1148,46 @@ export default function MobileCrewApp({
               {hubSegment === 'Recent Activity' && (
                 <div className="bg-white rounded-2xl p-3 border border-slate-200/75 shadow-sm space-y-2.5">
                   <h3 className="text-[13px] font-extrabold text-[#0E2347]">Recent Activity</h3>
+                  {allNotices
+                    .filter((n) => (n.category || '').toLowerCase() === 'activity')
+                    .map((n) => (
+                      <div key={n.id} className="border-t border-slate-100 pt-2 space-y-1.5">
+                        <div className="flex items-start gap-2.5 text-[11px]">
+                          <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <p className="text-slate-700 leading-snug">
+                              <span className="font-bold text-[#0E2347]">{n.title}</span> {n.description}
+                            </p>
+                            <p className="text-[9.5px] text-slate-400 mt-0.5">{n.date}</p>
+                          </div>
+                        </div>
+                        {(n.fileUrl || n.linkUrl) && (
+                          <div className="flex items-center gap-2 pl-6 flex-wrap">
+                            {n.fileUrl && (
+                              <a
+                                href={n.fileUrl}
+                                download={n.fileName || `${n.title}.pdf`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
+                              >
+                                📎 {n.fileName || 'Open File'}
+                              </a>
+                            )}
+                            {n.linkUrl && (
+                              <a
+                                href={n.linkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-extrabold"
+                              >
+                                🔗 Open Link
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   {recentActivity.map((a) => (
                     <div key={a.id} className="flex items-start gap-2.5 text-[11px] border-t border-slate-100 pt-2">
                       <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
