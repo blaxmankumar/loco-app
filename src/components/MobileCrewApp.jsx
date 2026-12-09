@@ -362,6 +362,7 @@ export default function MobileCrewApp({
   const [newNoticeCat, setNewNoticeCat] = useState('Safety');
   const [newNoticeFileName, setNewNoticeFileName] = useState('');
   const [newNoticeFileUrl, setNewNoticeFileUrl] = useState('');
+  const [newNoticeLink, setNewNoticeLink] = useState('');
 
   const handleNoticeFilePick = (e) => {
     const file = e.target.files?.[0];
@@ -391,6 +392,7 @@ export default function MobileCrewApp({
       division: currentUser?.division || 'Bilaspur',
       fileName: newNoticeFileName || undefined,
       fileUrl: newNoticeFileUrl || undefined,
+      linkUrl: newNoticeLink.trim() || undefined,
     };
     const next = [entry, ...customNotices];
     setCustomNotices(next);
@@ -403,6 +405,7 @@ export default function MobileCrewApp({
     setNewNoticeBody('');
     setNewNoticeFileName('');
     setNewNoticeFileUrl('');
+    setNewNoticeLink('');
     setShowAddNoticeForm(false);
   };
 
@@ -1022,6 +1025,13 @@ export default function MobileCrewApp({
                         onChange={(e) => setNewNoticeBody(e.target.value)}
                         placeholder="Details / Message..."
                         rows={2}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      />
+                      <input
+                        type="url"
+                        value={newNoticeLink}
+                        onChange={(e) => setNewNoticeLink(e.target.value)}
+                        placeholder="🔗 Paste Link URL (Optional, e.g. https://...)"
                         className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
                       />
                       <label className="block w-full px-2.5 py-2 rounded-lg border border-dashed border-[#0E2347]/40 bg-white text-[11px] font-bold text-[#0E2347] cursor-pointer text-center">
