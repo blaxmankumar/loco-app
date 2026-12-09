@@ -92,20 +92,11 @@ export default function MobileCrewApp({
   const openWhereIsMyTrain = (rawQuery) => {
     const clean = (rawQuery || '').trim();
     const digits = clean.replace(/\D/g, '');
-    const fallbackUrl =
+    const targetUrl =
       digits.length === 5
         ? `https://www.railyatri.in/live-train-status/${digits}`
         : `https://www.google.com/search?q=${encodeURIComponent(`${clean || 'Indian Railways'} live train running status`)}`;
-
-    const isAndroid = /Android/i.test(navigator.userAgent || '');
-    if (isAndroid) {
-      const intentUrl = `intent://#Intent;package=com.whereismytrain.android;S.browser_fallback_url=${encodeURIComponent(
-        fallbackUrl
-      )};end`;
-      window.location.href = intentUrl;
-    } else {
-      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-    }
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleTrackTrain = (e) => {
