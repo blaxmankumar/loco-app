@@ -100,11 +100,12 @@ export default function AdminPortal({
 
   const filteredContacts = useMemo(() => {
     const q = (dirQuery || globalSearch).trim().toLowerCase();
+    // Show crew details ONLY when Admin searches by Name, Crew ID, or Phone
+    if (!q) return [];
     return contacts.filter((c) => {
       if (dirDivision !== 'All' && !(c.division || '').toLowerCase().includes(dirDivision.toLowerCase())) return false;
       if (dirLobby !== 'All' && (c.lobby || '') !== dirLobby && !dirLobby.toLowerCase().includes(`(${(c.station || '').toLowerCase()})`)) return false;
       if (dirRole !== 'All' && c.role !== dirRole) return false;
-      if (!q) return true;
       return `${c.name} ${c.employeeId || ''} ${c.designation || ''} ${c.station} ${c.lobby || ''} ${c.phone} ${c.division} ${c.role}`.toLowerCase().includes(q);
     });
   }, [contacts, dirDivision, dirLobby, dirRole, dirQuery, globalSearch]);
