@@ -426,21 +426,19 @@ export default function MobileCrewApp({
                 </button>
               )}
 
-              {/* 4-Stat Strip */}
-              <div className="bg-white rounded-2xl shadow-card border border-slate-200/70 grid grid-cols-4 divide-x divide-slate-100 py-2.5 px-1">
+              {/* 3-Stat Strip (Pending Tasks removed) */}
+              <div className="bg-white rounded-2xl shadow-card border border-slate-200/70 grid grid-cols-3 divide-x divide-slate-100 py-2.5 px-1">
                 <StatCell icon={Users} iconColor="text-[#1A3F7A]" num={contacts.length} label={t('activeCrew')} onClick={() => navigateTab('directory')} />
                 <StatCell icon={FileText} iconColor="text-[#D4A13B]" num={notices.length + 3} label={t('noticesToday')} onClick={() => navigateTab('notices')} />
                 <StatCell icon={Layers} iconColor="text-[#1A3F7A]" num={36 + documents.length} label={t('docsShared')} onClick={() => navigateTab('documents')} />
-                <StatCell icon={ShieldCheck} iconColor="text-[#D4A13B]" num="12" label={t('pendingTasks')} onClick={() => setShowRosterModal(true)} />
               </div>
 
-              {/* 6 Quick Tiles (3x2) */}
+              {/* 5 Quick Tiles (Shift Roster removed) */}
               <div className="grid grid-cols-3 gap-2">
                 <QuickTile icon={Users} label={t('crewDirectory')} tone="navy" onClick={() => navigateTab('directory')} />
                 <QuickTile icon={Megaphone} label={t('notices')} tone="gold" onClick={() => navigateTab('notices')} />
                 <QuickTile icon={FolderOpen} label={t('documents')} tone="gold" onClick={() => navigateTab('documents')} />
                 <QuickTile icon={Phone} label={t('helplines')} tone="gold" onClick={() => navigateTab('profile')} />
-                <QuickTile icon={Calendar} label={t('shiftRoster')} tone="gold" onClick={() => setShowRosterModal(true)} />
                 <QuickTile icon={AlertTriangle} label={t('reportIncident')} tone="amber" onClick={onOpenIncidentModal} />
               </div>
 
@@ -1318,8 +1316,12 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* BOTTOM NAVIGATION BAR (EXACT 5 TABS FROM PHOTOS 2 & 3) */}
-      <nav className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 py-1.5 grid grid-cols-5 z-20">
+      {/* BOTTOM NAVIGATION BAR (EXACT 5 TABS — Always pinned & visible on every screen) */}
+      <nav
+        className={`${
+          framed ? 'absolute' : 'fixed'
+        } bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 z-30 shadow-[0_-4px_16px_rgba(14,35,71,0.08)]`}
+      >
         {[
           { id: 'dashboard', label: t('dashboard'), icon: Home },
           { id: 'directory', label: t('directory'), icon: Users },

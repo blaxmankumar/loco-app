@@ -4,19 +4,13 @@
 
 @layer base {
   html {
-    font-size: 17.5px;
+    font-size: 16.5px;
   }
   html,
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     color: #0e2347;
     background-color: #f2f5fa;
-  }
-}
-
-@media (max-width: 640px) {
-  #root {
-    zoom: 1.08;
   }
 }
 
