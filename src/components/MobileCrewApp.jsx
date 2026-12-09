@@ -544,9 +544,23 @@ export default function MobileCrewApp({
                   <button
                     type="submit"
                     disabled={trainStatusLoading}
-                    className="px-4 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm disabled:opacity-60"
+                    className="px-3.5 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm disabled:opacity-60"
                   >
                     {trainStatusLoading ? '...' : 'Track'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.open(
+                        'https://play.google.com/store/apps/details?id=com.whereismytrain.android',
+                        '_blank',
+                        'noopener,noreferrer'
+                      )
+                    }
+                    className="px-2.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[#0E2347] text-[10.5px] font-extrabold shrink-0"
+                    title="Open Where is my Train App"
+                  >
+                    WIMT App
                   </button>
                 </form>
 
