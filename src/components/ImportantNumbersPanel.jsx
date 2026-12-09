@@ -34,25 +34,56 @@ export default function ImportantNumbersPanel({
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newCat, setNewCat] = useState('Bilaspur TLC');
+  const [editingId, setEditingId] = useState(null);
+  const [editedMap, setEditedMap] = useState(() => {
+    try {
+      const saved = localStorage.getItem('loco_edited_callbook_v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const handleStartEdit = (item) => {
+    setEditingId(item.id);
+    setNewName(item.name);
+    setNewPhone(item.display || item.dial);
+    setNewCat(item.category);
+    setShowAddForm(true);
+  };
 
   const handleAddNumber = (e) => {
     e.preventDefault();
     const cleanName = newName.trim();
     const cleanDial = newPhone.replace(/[^\d+]/g, '');
     if (!cleanName || !cleanDial) return;
-    const entry = {
-      id: `custom-cb-${Date.now()}`,
-      category: newCat,
-      name: cleanName,
-      dial: cleanDial,
-      display: newPhone.trim(),
-    };
-    const updated = [entry, ...customNumbers];
-    setCustomNumbers(updated);
-    try {
-      localStorage.setItem(CUSTOM_CALLBOOK_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore storage quota errors
+    if (editingId) {
+      const updatedMap = {
+        ...editedMap,
+        [editingId]: { category: newCat, name: cleanName, dial: cleanDial, display: newPhone.trim() },
+      };
+      setEditedMap(updatedMap);
+      try {
+        localStorage.setItem('loco_edited_callbook_v1', JSON.stringify(updatedMap));
+      } catch {
+        // ignore
+      }
+      setEditingId(null);
+    } else {
+      const entry = {
+        id: `custom-cb-${Date.now()}`,
+        category: newCat,
+        name: cleanName,
+        dial: cleanDial,
+        display: newPhone.trim(),
+      };
+      const updated = [entry, ...customNumbers];
+      setCustomNumbers(updated);
+      try {
+        localStorage.setItem(CUSTOM_CALLBOOK_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore storage quota errors
+      }
     }
     setNewName('');
     setNewPhone('');
@@ -69,7 +100,9 @@ export default function ImportantNumbersPanel({
     const lobbyCode = lobbyCodeMatch ? lobbyCodeMatch[1].toLowerCase() : '';
     const lobbyWord = lobbyFilter !== 'All' ? lobbyFilter.split('(')[0].trim().toLowerCase() : '';
 
-    return [...customNumbers, ...IMPORTANT_PHONE_NUMBERS].filter((item) => {
+    return [...customNumbers, ...IMPORTANT_PHONE_NUMBERS]
+      .map((item) => (editedMap[item.id] ? { ...item, ...editedMap[item.id] } : item))
+      .filter((item) => {
       if (cat === 'BSP Division') {
         if (item.category !== 'BSP Division' && item.category !== 'Bilaspur TLC') return false;
       } else if (cat !== 'All' && item.category !== cat) {
@@ -84,7 +117,7 @@ export default function ImportantNumbersPanel({
       if (!term) return true;
       return `${item.name} ${item.display} ${item.category}`.toLowerCase().includes(term);
     });
-  }, [cat, q, lobbyFilter, customNumbers]);
+  }, [cat, q, lobbyFilter, customNumbers, editedMap]);
 
   const cardBg = dark
     ? 'bg-[#101F3C] border-white/10 text-slate-100'
@@ -214,6 +247,16 @@ export default function ImportantNumbersPanel({
                 </p>
               </a>
               <div className="flex items-center gap-1 shrink-0">
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleStartEdit(item)}
+                    className="w-7 h-7 rounded-lg bg-amber-100 text-[#0E2347] flex items-center justify-center hover:bg-amber-200 text-xs font-bold"
+                    title="Edit (Admin Only)"
+                  >
+                    ✏️
+                  </button>
+                )}
                 {isMobile10 && (
                   <a
                     href={`https://wa.me/91${item.dial}`}

@@ -1330,7 +1330,7 @@ export default function MobileCrewApp({
             <div className="mobile-wave-header text-white px-4 pt-3 pb-6 relative">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-[19px] font-extrabold">HRMS Document Vault</h2>
+                  <h2 className="text-[19px] font-extrabold">Document Vault</h2>
                   <p className="text-[11px] text-blue-200/85">Upload, preview &amp; share files securely</p>
                 </div>
                 {currentUser?.isAdmin && (
