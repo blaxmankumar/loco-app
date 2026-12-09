@@ -52,6 +52,7 @@ export const DIVISION_LOBBIES = {
     'Rajnandgaon (RJN)',
     'Balaghat (BTC)',
     'Tumsar Road Jn (TMR)',
+    'Kalamna (KAV)',
   ],
 };
 
