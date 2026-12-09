@@ -1,4 +1,5 @@
 import { BSP_OFFICIAL_CREW_RAW } from './bspCrewDirectory.js';
+import { OFFICIAL_STATION_CUG_LIST } from './stationCugNumbers.js';
 
 export const OFFICIAL_DRIVE_DOCS_URL =
   'https://drive.google.com/drive/folders/1VEjLZoPewOxt1aJbtotNhF7ZOjX27yUI';
@@ -34,8 +35,6 @@ export const DIVISION_LOBBIES = {
     'Shahdol (SDL)',
     'Bijuri (BJRI)',
     'Surajpur Road (SJQ)',
-    'Champa (CPH)',
-    'Anuppur (APR)',
   ],
   Raipur: [
     'Raipur (R)',
@@ -43,7 +42,6 @@ export const DIVISION_LOBBIES = {
     'Bhilai (BIA)',
     'Bhatapara (BYT)',
     'Dalli Rajhara (DRZ)',
-    'Tilda-Neora (TLD)',
   ],
   Nagpur: [
     'Nagpur / Itwari (NITR)',
@@ -212,25 +210,40 @@ const LAST_NAMES = [
 
 const FEMALE_HINT_RE = /\b(RASHMI|GEETA|SEEMA|MANJUSHA|SHABNAM|SUJATA|PRIYANKA|GEETMALA|PRAGYA|KAJAL|USHA|YASMEEN|SUSHMITA|KHUSHBU|ADITI|SMRITI|BHAVNA|VARSHA|ANNI|NUTAN|UPASNA|KIRTI|AMRITA|RAKHI)\b/i;
 
+const LOBBY_CODE_TO_LABEL = {
+  BSP: 'Bilaspur (BSP)',
+  KHS: 'Kharsia (KHS)',
+  AKT: 'Akaltara (AKT)',
+  RIG: 'Raigarh (RIG)',
+  KRBA: 'Korba (KRBA)',
+  BRJN: 'Brajrajnagar (BRJN)',
+  PND: 'Pendra Road (PND)',
+  USL: 'Uslapur (USL)',
+  SDL: 'Shahdol (SDL)',
+  BJRI: 'Bijuri (BJRI)',
+  SJQ: 'Surajpur Road (SJQ)',
+  CPH: 'Champa (CPH)',
+  APR: 'Anuppur (APR)',
+};
+
 function buildFullSecrContacts() {
   const list = [];
-  const majorLobbies = new Set(['BSP', 'R', 'DURG', 'NITR', 'KRBA', 'RIG', 'KHS', 'USL', 'G']);
-  let lobbyIdx = 0;
-  let seq = 0;
 
-  // 1. Inject all 993 official Bilaspur (BSP) crew records from BSP LP Phone List PDF first
-  BSP_OFFICIAL_CREW_RAW.forEach(([crewId, name, role, designation, phone], idx) => {
+  // 1. Inject all 6,383 official CMS crew records mapped strictly to their Lobby
+  BSP_OFFICIAL_CREW_RAW.forEach(([crewId, name, role, designation, phone, lobbyCode = 'BSP'], idx) => {
     const isFemale = FEMALE_HINT_RE.test(name);
+    const code = String(lobbyCode || 'BSP').toUpperCase();
+    const lobbyLabel = LOBBY_CODE_TO_LABEL[code] || `${code} (${code})`;
     list.push({
-      id: `cnt-bsp-official-${crewId.toLowerCase()}`,
+      id: `cnt-cms-${code.toLowerCase()}-${crewId.toLowerCase()}`,
       name,
       role,
       designation,
-      station: 'BSP',
-      lobby: 'Bilaspur (BSP)',
+      station: code,
+      lobby: lobbyLabel,
       district: 'Bilaspur',
       division: 'Bilaspur',
-      phone,
+      phone: phone || '',
       employeeId: crewId,
       status: idx % 5 === 4 ? 'Available' : 'On Duty',
       shift: idx % 3 === 0 ? '08:00 – 16:00' : idx % 3 === 1 ? '16:00 – 00:00' : '00:00 – 08:00',
@@ -244,72 +257,27 @@ function buildFullSecrContacts() {
     });
   });
 
-  DIVISIONS.forEach((division) => {
-    (DIVISION_LOBBIES[division] || []).forEach((lobbyLabel) => {
-      const m = lobbyLabel.match(/\(([^)]+)\)/);
-      const code = m ? m[1] : 'BSP';
-      const basePhone = LOBBY_OFFICIAL_PHONES[code] || '9752441439';
-      const isMajor = majorLobbies.has(code);
-      const rolePlan =
-        code === 'BSP'
-          ? [
-              // BSP LP & ALP already loaded from official 993-record PDF; keep TM & SC
-              { role: 'Train Manager', prefix: 'TM', count: 6 },
-              { role: 'Station Controller', prefix: 'SC', count: 4 },
-            ]
-          : isMajor
-          ? [
-              { role: 'Loco Pilot', prefix: 'LP', count: 15 },
-              { role: 'Assistant Loco Pilot', prefix: 'ALP', count: 15 },
-              { role: 'Train Manager', prefix: 'TM', count: 6 },
-              { role: 'Station Controller', prefix: 'SC', count: 4 },
-            ]
-          : [
-              { role: 'Loco Pilot', prefix: 'LP', count: 8 },
-              { role: 'Assistant Loco Pilot', prefix: 'ALP', count: 8 },
-              { role: 'Train Manager', prefix: 'TM', count: 4 },
-              { role: 'Station Controller', prefix: 'SC', count: 3 },
-            ];
-
-      rolePlan.forEach(({ role, prefix, count }) => {
-        for (let k = 0; k < count; k += 1) {
-          const isFemale = role === 'Station Controller' && k % 2 === 1;
-          const firstName = isFemale
-            ? FIRST_NAMES_F[(lobbyIdx + seq + k) % FIRST_NAMES_F.length]
-            : FIRST_NAMES_M[(seq * 7 + lobbyIdx * 3 + k * 5) % FIRST_NAMES_M.length];
-          const lastName = LAST_NAMES[(seq * 5 + lobbyIdx * 2 + k * 3) % LAST_NAMES.length];
-          const name = `${firstName} ${lastName}`;
-
-          const phone =
-            k === 0
-              ? basePhone
-              : `9752${String(400000 + ((seq * 7919 + lobbyIdx * 101 + k * 37) % 589999)).padStart(6, '0')}`;
-
-          list.push({
-            id: `cnt-${division.toLowerCase()}-${code.toLowerCase()}-${prefix.toLowerCase()}-${k + 1}`,
-            name,
-            role,
-            station: code,
-            lobby: lobbyLabel,
-            district: division,
-            division,
-            phone,
-            employeeId: `${prefix}-${10100 + seq * 13}`,
-            status: (seq + k) % 4 === 3 ? 'Available' : 'On Duty',
-            shift: (seq + k) % 3 === 0 ? '08:00 – 16:00' : (seq + k) % 3 === 1 ? '16:00 – 00:00' : '00:00 – 08:00',
-            photo: null,
-            avatarVariant: isFemale
-              ? lobbyIdx % 2 === 0
-                ? 'officer-female-1'
-                : 'officer-female-2'
-              : ['officer-male-1', 'officer-male-2', 'officer-male-3'][seq % 3],
-          });
-          seq += 1;
-        }
-      });
-      lobbyIdx += 1;
+  // 2. Inject all official Station CUG numbers under Station Controller role
+  OFFICIAL_STATION_CUG_LIST.forEach(([stnCode, phone, section, division, lobbyLabel], idx) => {
+    list.push({
+      id: `cnt-stn-cug-${idx + 1}-${stnCode.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      name: `${stnCode} Station CUG`,
+      role: 'Station Controller',
+      designation: section,
+      station: stnCode,
+      lobby: lobbyLabel,
+      district: division,
+      division,
+      phone,
+      employeeId: `STN-${stnCode}`,
+      status: 'On Duty',
+      shift: '24x7 Station CUG',
+      photo: null,
+      verified: true,
+      avatarVariant: 'officer-male-1',
     });
   });
+
   return list;
 }
 

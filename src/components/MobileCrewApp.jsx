@@ -36,6 +36,79 @@ import { ALL_LOBBIES, DIVISION_LOBBIES, DIVISIONS, HELPLINES, OFFICIAL_DRIVE_DOC
 import { LocoLogo, OfficerAvatar, TrainPhotoGraphic } from './BrandAssets';
 import ImportantNumbersPanel from './ImportantNumbersPanel';
 
+const LOCO_QUIZ_QUESTIONS = [
+  {
+    q: 'What is the authority form number for a Caution Order issued to a Loco Pilot?',
+    options: ['T/409', 'T/369(3b)', 'T/A 602', 'T/806'],
+    ans: 0,
+    exp: 'Form T/409 is the standard Caution Order issued to Loco Pilots for speed restrictions.',
+  },
+  {
+    q: 'In Automatic Block System, after waiting 1 min (day) / 2 min (night) at an Automatic Stop Signal at ON, what is the maximum speed?',
+    options: ['25 kmph', '15 kmph / 10 kmph', '30 kmph', '45 kmph'],
+    ans: 1,
+    exp: '15 kmph when view ahead is clear, and 10 kmph when view ahead is not clear (G&SR 9.02).',
+  },
+  {
+    q: 'What does SPAD stand for in Indian Railways safety terminology?',
+    options: [
+      'Signal Passed at Danger',
+      'Speed Protection Automatic Device',
+      'Station Pilot Alert Display',
+      'Section Power Alarm Device',
+    ],
+    ans: 0,
+    exp: 'SPAD stands for Signal Passed at Danger — a critical safety event.',
+  },
+  {
+    q: 'Which form is issued to pass a defective Starter or Advanced Starter signal at ON?',
+    options: ['T/409', 'T/369(3b)', 'T/511', 'T/A 912'],
+    ans: 1,
+    exp: 'T/369(3b) is the written authority to pass a defective Stop Signal at ON.',
+  },
+  {
+    q: 'At what distance before the First Stop Signal is the Fog Signal Post (FSP) placed?',
+    options: ['180 meters', '270 meters', '400 meters', '500 meters'],
+    ans: 1,
+    exp: 'Fog Signal Post is placed at 270 meters in rear of the First Stop Signal.',
+  },
+  {
+    q: 'What is the maximum speed of a WAP-7 three-phase electric locomotive?',
+    options: ['110 kmph', '120 kmph', '140 kmph', '160 kmph'],
+    ans: 2,
+    exp: 'WAP-7 is a 6000 HP three-phase passenger locomotive rated up to 140 kmph.',
+  },
+  {
+    q: 'What is the full form of KAVACH in Indian Railways?',
+    options: [
+      'Indigenous Automatic Train Protection (ATP) System',
+      'Key Automatic Valve & Air Control Hub',
+      'Kinetic Axle Vibration Alert Check',
+      'None of the above',
+    ],
+    ans: 0,
+    exp: 'KAVACH is Indian Railways indigenous Automatic Train Protection (ATP) system preventing SPAD & collisions.',
+  },
+  {
+    q: 'What is the minimum Brake Power percentage required for Mail/Express trains at originating station?',
+    options: ['85%', '90%', '95%', '100%'],
+    ans: 3,
+    exp: 'Mail/Express trains require 100% brake power at the originating station.',
+  },
+  {
+    q: 'What is the whistle code for "Alarm chain pulled / Insufficient vacuum or air pressure"?',
+    options: ['One long whistle', 'Two short whistles', 'Three short whistles', 'Continuous long whistle'],
+    ans: 1,
+    exp: 'Two short whistles (o o) indicate alarm chain pulled or insufficient air/vacuum pressure.',
+  },
+  {
+    q: 'What is the maximum speed of a train while passing through a facing turnout (1 in 8.5)?',
+    options: ['10 kmph', '15 kmph', '30 kmph', '50 kmph'],
+    ans: 1,
+    exp: 'Standard speed over a 1 in 8.5 turnout is 15 kmph unless otherwise specified.',
+  },
+];
+
 export default function MobileCrewApp({
   framed = true,
   initialTab = 'dashboard',
@@ -76,6 +149,10 @@ export default function MobileCrewApp({
   const [dirRole, setDirRole] = useState('All');
   const [dirLimit, setDirLimit] = useState(120);
   const [showRosterModal, setShowRosterModal] = useState(false);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizSelected, setQuizSelected] = useState(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
   const [crewDashProfile, setCrewDashProfile] = useState(() => {
     try {
       const saved = localStorage.getItem('loco_crew_dashboard_profile');
@@ -433,12 +510,24 @@ export default function MobileCrewApp({
                 <StatCell icon={Layers} iconColor="text-[#1A3F7A]" num={36 + documents.length} label={t('docsShared')} onClick={() => navigateTab('documents')} />
               </div>
 
-              {/* 5 Quick Tiles (Shift Roster removed) */}
+              {/* 6 Quick Tiles (Shift Roster replaced with Loco Quiz) */}
               <div className="grid grid-cols-3 gap-2">
                 <QuickTile icon={Users} label={t('crewDirectory')} tone="navy" onClick={() => navigateTab('directory')} />
                 <QuickTile icon={Megaphone} label={t('notices')} tone="gold" onClick={() => navigateTab('notices')} />
                 <QuickTile icon={FolderOpen} label={t('documents')} tone="gold" onClick={() => navigateTab('documents')} />
                 <QuickTile icon={Phone} label={t('helplines')} tone="gold" onClick={() => navigateTab('profile')} />
+                <QuickTile
+                  icon={Check}
+                  label="Loco Quiz"
+                  tone="gold"
+                  onClick={() => {
+                    setQuizIndex(0);
+                    setQuizSelected(null);
+                    setQuizScore(0);
+                    setQuizFinished(false);
+                    setShowRosterModal(true);
+                  }}
+                />
                 <QuickTile icon={AlertTriangle} label={t('reportIncident')} tone="amber" onClick={onOpenIncidentModal} />
               </div>
 
@@ -1282,36 +1371,125 @@ export default function MobileCrewApp({
         )}
       </div>
 
-      {/* SHIFT ROSTER OVERLAY INSIDE PHONE */}
+      {/* RAILWAY & LOCO PILOT 4-OPTION QUIZ MODAL */}
       {showRosterModal && (
         <div
-          className="absolute inset-0 z-30 bg-[#091833]/60 backdrop-blur-[2px] flex items-end"
+          className="fixed inset-0 z-40 bg-[#091833]/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2"
           onClick={() => setShowRosterModal(false)}
         >
           <div
-            className="w-full bg-white rounded-t-3xl p-4 space-y-3 max-h-[75%] overflow-y-auto"
+            className="w-full max-w-md bg-white rounded-3xl p-4 space-y-3 max-h-[85vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-sm text-[#0E2347]">Weekly Shift Roster (SCL)</h3>
-              <button
-                onClick={() => setShowRosterModal(false)}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600"
-              >
-                Close
-              </button>
-            </div>
-            {SHIFT_ROSTER.map((r) => (
-              <div key={r.day} className="p-3 rounded-xl bg-[#F5F8FC] border border-slate-200 flex justify-between items-center">
-                <div>
-                  <p className="text-xs font-extrabold text-[#0E2347]">{r.day} · {r.shift}</p>
-                  <p className="text-[11px] text-slate-600">{r.duty} ({r.train})</p>
-                </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0E2347] text-[#F3D27A]">
-                  {r.status}
-                </span>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 className="font-extrabold text-sm text-[#0E2347]">🚆 Loco Pilot &amp; Railway Quiz</h3>
+                <p className="text-[10.5px] text-slate-500">Running Staff G&amp;SR &amp; Technical MCQ</p>
               </div>
-            ))}
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold">
+                  Score: {quizScore}/{LOCO_QUIZ_QUESTIONS.length}
+                </span>
+                <button
+                  onClick={() => setShowRosterModal(false)}
+                  className="text-xs font-bold text-slate-400 hover:text-slate-600"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+
+            {quizFinished ? (
+              <div className="text-center py-5 space-y-3">
+                <div className="w-14 h-14 mx-auto rounded-full bg-[#FDF4DF] text-[#C8922A] flex items-center justify-center text-2xl font-extrabold">
+                  🏆
+                </div>
+                <h4 className="text-base font-extrabold text-[#0E2347]">
+                  Quiz Completed! ({quizScore} / {LOCO_QUIZ_QUESTIONS.length})
+                </h4>
+                <p className="text-xs text-slate-600">
+                  {quizScore >= 8
+                    ? 'Excellent Railway & G&SR knowledge!'
+                    : quizScore >= 5
+                    ? 'Good attempt! Keep revising G&SR & Loco manuals.'
+                    : 'Keep practicing — check Rulebooks & Loco Manuals.'}
+                </p>
+                <button
+                  onClick={() => {
+                    setQuizIndex(0);
+                    setQuizSelected(null);
+                    setQuizScore(0);
+                    setQuizFinished(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4A13B] to-[#F3D27A] text-[#0E2347] font-extrabold text-xs shadow-sm"
+                >
+                  Play Again
+                </button>
+              </div>
+            ) : (
+              (() => {
+                const curQ = LOCO_QUIZ_QUESTIONS[quizIndex];
+                return (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                      <span>Question {quizIndex + 1} of {LOCO_QUIZ_QUESTIONS.length}</span>
+                    </div>
+                    <p className="text-[13px] font-extrabold text-[#0E2347] leading-snug">
+                      {curQ.q}
+                    </p>
+                    <div className="space-y-2">
+                      {curQ.options.map((opt, idx) => {
+                        const isPicked = quizSelected === idx;
+                        const isCorrect = idx === curQ.ans;
+                        let style = 'bg-[#F5F8FC] border-slate-200 text-[#0E2347] hover:border-[#D4A13B]';
+                        if (quizSelected !== null) {
+                          if (isCorrect) style = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-extrabold';
+                          else if (isPicked) style = 'bg-red-50 border-red-500 text-red-800';
+                        }
+                        return (
+                          <button
+                            key={opt}
+                            disabled={quizSelected !== null}
+                            onClick={() => {
+                              setQuizSelected(idx);
+                              if (idx === curQ.ans) setQuizScore((s) => s + 1);
+                            }}
+                            className={`w-full text-left p-2.5 rounded-xl border text-xs font-semibold transition flex items-center gap-2 ${style}`}
+                          >
+                            <span className="w-5 h-5 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                              {['A', 'B', 'C', 'D'][idx]}
+                            </span>
+                            <span>{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {quizSelected !== null && (
+                      <div className="p-2.5 rounded-xl bg-[#FDF9EE] border border-[#D4A13B]/40 text-[11px] text-[#0E2347]">
+                        <strong>Note:</strong> {curQ.exp}
+                      </div>
+                    )}
+
+                    {quizSelected !== null && (
+                      <button
+                        onClick={() => {
+                          if (quizIndex + 1 < LOCO_QUIZ_QUESTIONS.length) {
+                            setQuizIndex((i) => i + 1);
+                            setQuizSelected(null);
+                          } else {
+                            setQuizFinished(true);
+                          }
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-[#0E2347] text-[#F3D27A] font-extrabold text-xs"
+                      >
+                        {quizIndex + 1 < LOCO_QUIZ_QUESTIONS.length ? 'Next Question →' : 'View Final Score'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()
+            )}
           </div>
         </div>
       )}
