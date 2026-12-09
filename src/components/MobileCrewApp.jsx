@@ -458,7 +458,7 @@ export default function MobileCrewApp({
       )}
 
       {/* SCROLLABLE BODY */}
-      <div className="flex-1 overflow-y-auto no-scrollbar pb-36">
+      <div className="flex-1 overflow-y-auto no-scrollbar pb-24">
         {/* ================= TAB 1: DASHBOARD (PHOTO 3) ================= */}
         {tab === 'dashboard' && (
           <div>
@@ -1716,7 +1716,7 @@ export default function MobileCrewApp({
       <nav
         className={`${
           framed ? 'absolute' : 'fixed'
-        } bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 pt-2.5 pb-[max(48px,calc(env(safe-area-inset-bottom)+16px))] grid grid-cols-5 z-30 shadow-[0_-4px_16px_rgba(14,35,71,0.08)]`}
+        } bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 pt-2 pb-[max(18px,env(safe-area-inset-bottom))] grid grid-cols-5 z-30 shadow-[0_-4px_16px_rgba(14,35,71,0.08)]`}
       >
         {[
           { id: 'dashboard', label: t('dashboard'), icon: Home },
