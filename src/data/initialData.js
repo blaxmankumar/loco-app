@@ -39,7 +39,6 @@ export const DIVISION_LOBBIES = {
   Raipur: [
     'Raipur (R)',
     'Durg (DURG)',
-    'Bhilai (BIA)',
     'Bhatapara (BYT)',
     'Dalli Rajhara (DRZ)',
   ],

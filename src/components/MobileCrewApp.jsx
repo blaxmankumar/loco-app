@@ -378,12 +378,12 @@ export default function MobileCrewApp({
       )}
 
       {/* SCROLLABLE BODY */}
-      <div className="flex-1 overflow-y-auto no-scrollbar pb-20">
+      <div className="flex-1 overflow-y-auto no-scrollbar pb-36">
         {/* ================= TAB 1: DASHBOARD (PHOTO 3) ================= */}
         {tab === 'dashboard' && (
           <div>
             {/* Curved Navy Header with Gold Edge */}
-            <div className="mobile-wave-header text-white px-4 pt-2.5 pb-6 relative overflow-hidden">
+            <div className="mobile-wave-header text-white px-4 pt-[max(28px,env(safe-area-inset-top))] pb-6 relative overflow-hidden">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <LocoLogo size={26} variant="inline" />
@@ -1494,11 +1494,11 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* BOTTOM NAVIGATION BAR (EXACT 5 TABS — Always pinned & visible on every screen) */}
+      {/* BOTTOM NAVIGATION BAR (EXACT 5 TABS — Always pinned & clearly above Android system nav bar) */}
       <nav
         className={`${
           framed ? 'absolute' : 'fixed'
-        } bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 z-30 shadow-[0_-4px_16px_rgba(14,35,71,0.08)]`}
+        } bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 pt-2.5 pb-[max(48px,calc(env(safe-area-inset-bottom)+16px))] grid grid-cols-5 z-30 shadow-[0_-4px_16px_rgba(14,35,71,0.08)]`}
       >
         {[
           { id: 'dashboard', label: t('dashboard'), icon: Home },
