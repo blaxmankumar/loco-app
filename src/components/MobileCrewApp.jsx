@@ -1398,6 +1398,7 @@ export default function MobileCrewApp({
                     {[
                       'G&SR',
                       'Accident Manual',
+                      'BWM',
                       'WTT',
                       'Traffic Rules',
                       'Circulars',
