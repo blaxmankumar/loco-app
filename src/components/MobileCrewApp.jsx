@@ -1146,8 +1146,12 @@ export default function MobileCrewApp({
                     <div className="bg-white rounded-2xl p-3.5 border border-[#D4A13B]/45 shadow-sm space-y-3">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-[13px] font-extrabold text-[#0E2347]">Crew Details</p>
-                          <p className="text-[10px] text-slate-500">CBC Crew Dashboard Record</p>
+                          <p className="text-[13.5px] font-extrabold text-[#0E2347]">Crew Details</p>
+                          <p className="text-[10.5px] text-slate-500">
+                            {currentUser?.isAdmin
+                              ? `Admin View · All ${contacts.length} Crew Records Accessible`
+                              : 'Personal Crew Record (Visible only to you & Admin)'}
+                          </p>
                         </div>
                         <button
                           onClick={() => {
@@ -1165,6 +1169,38 @@ export default function MobileCrewApp({
                           {editingCrewDash ? 'Save' : 'Edit'}
                         </button>
                       </div>
+
+                      {currentUser?.isAdmin && (
+                        <div className="p-2.5 rounded-xl bg-[#F4F7FC] border border-slate-200 space-y-1.5">
+                          <p className="text-[10.5px] font-extrabold text-[#0E2347]">
+                            Admin: Switch / Inspect Any Crew Member
+                          </p>
+                          <select
+                            onChange={(e) => {
+                              const picked = contacts.find((c) => c.id === e.target.value);
+                              if (picked) {
+                                setCrewDashProfile((prev) => ({
+                                  ...prev,
+                                  name: picked.name || prev.name,
+                                  crewId: picked.employeeId || prev.crewId,
+                                  crewType: picked.role || prev.crewType,
+                                  designation: picked.designation || picked.role || prev.designation,
+                                  hq: picked.lobby || picked.station || prev.hq,
+                                }));
+                              }
+                            }}
+                            defaultValue=""
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#0E2347]"
+                          >
+                            <option value="">-- Select Crew Member ({contacts.length} total) --</option>
+                            {contacts.slice(0, 200).map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name} ({c.employeeId || c.station}) — {c.lobby}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-2 gap-2">
                         {[
@@ -1308,8 +1344,8 @@ export default function MobileCrewApp({
                   )}
                 </div>
 
-                {/* 4 Top Section Tabs */}
-                <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+                {/* 4 Top Section Tabs (Horizontally Scrollable & Larger Font) */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-slate-100 p-1.5 rounded-xl">
                   {['Rulebooks', 'Loco', 'Utility', 'CBC'].map((grp) => (
                     <button
                       key={grp}
@@ -1317,7 +1353,7 @@ export default function MobileCrewApp({
                         setVaultGroup(grp);
                         setDocCategory('All');
                       }}
-                      className={`py-1.5 rounded-lg text-[10.5px] font-extrabold transition ${
+                      className={`px-4 py-2.5 rounded-xl text-[13.5px] font-extrabold whitespace-nowrap shrink-0 transition ${
                         vaultGroup === grp
                           ? 'bg-[#0E2347] text-[#F3D27A] shadow-sm'
                           : 'text-slate-600 hover:text-[#0E2347]'
@@ -1328,9 +1364,9 @@ export default function MobileCrewApp({
                   ))}
                 </div>
 
-                {/* Sequence-Wise Section Folders (No NCR / Jhansi) */}
+                {/* Sequence-Wise Numbered Section Folders (No NCR / Jhansi) */}
                 {vaultGroup === 'Rulebooks' && (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="space-y-2">
                     {[
                       'G&SR',
                       'Accident Manual',
@@ -1342,17 +1378,22 @@ export default function MobileCrewApp({
                       'Gradient Book',
                       'Traction Distribution',
                       'Carriage & Wagon',
-                    ].map((cat) => {
+                    ].map((cat, idx) => {
                       const count = documents.filter((d) => d.category === cat).length;
                       return (
                         <button
                           key={cat}
                           onClick={() => openFolder(cat)}
-                          className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#F7F9FC] text-[#0E2347] border-slate-200/80 hover:border-[#D4A13B] flex items-center justify-between gap-1"
+                          className="w-full px-3.5 py-3 rounded-xl text-[14px] font-extrabold text-left border transition bg-[#F7F9FC] text-[#0E2347] border-slate-200/80 hover:border-[#D4A13B] flex items-center justify-between gap-2"
                         >
-                          <span className="truncate">📁 {cat}</span>
+                          <span className="truncate flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{cat}</span>
+                          </span>
                           {count > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[9px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[10px] font-extrabold shrink-0">
                               {count}
                             </span>
                           )}
