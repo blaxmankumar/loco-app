@@ -41,6 +41,8 @@ export const DIVISION_LOBBIES = {
     'Durg (DURG)',
     'Bhatapara (BYT)',
     'Dalli Rajhara (DRZ)',
+    'Devbaloda Charoda (DBEC)',
+    'Raipur Store Depot (RSD)',
   ],
   Nagpur: [
     'Nagpur / Itwari (NITR)',
