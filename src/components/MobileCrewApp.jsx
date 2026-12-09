@@ -83,6 +83,7 @@ export default function MobileCrewApp({
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
   const [adminCrewSearch, setAdminCrewSearch] = useState('');
+  const [adminSelectedCrew, setAdminSelectedCrew] = useState(false);
   const [trainQuery, setTrainQuery] = useState('');
   const [trainStatusLoading, setTrainStatusLoading] = useState(false);
   const [trainStatusError, setTrainStatusError] = useState('');
@@ -491,35 +492,24 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* CLEAN HEADER-AREA BACK BAR (Below Android status bar, never behind notch) */}
+      {/* SLEEK CIRCULAR ARROW BACK BUTTON (Floating lower-left above bottom nav, no text) */}
       {(tab !== 'dashboard' || docCategory !== 'All') && (
-        <div className="bg-[#0E2347] px-3.5 pt-[max(36px,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between border-b border-white/10">
-          <button
-            type="button"
-            onClick={() => {
-              if (tab === 'documents' && docCategory !== 'All') {
-                setDocCategory('All');
-              } else {
-                navigateTab('dashboard');
-              }
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#E5B84B] to-[#F3D27A] text-[#0E2347] text-xs font-extrabold shadow-sm active:scale-95 transition"
-          >
-            <span className="text-sm leading-none">←</span>
-            <span>{tab === 'documents' && docCategory !== 'All' ? `Back to ${vaultGroup}` : 'Back'}</span>
-          </button>
-          <span className="text-[11.5px] font-bold text-blue-200/90 truncate max-w-[55%]">
-            {tab === 'documents' && docCategory !== 'All'
-              ? docCategory
-              : tab === 'directory'
-              ? 'Crew Directory'
-              : tab === 'notices'
-              ? 'Notices'
-              : tab === 'documents'
-              ? 'Documents'
-              : 'Profile'}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (tab === 'documents' && docCategory !== 'All') {
+              setDocCategory('All');
+            } else {
+              navigateTab('dashboard');
+            }
+          }}
+          aria-label="Go Back"
+          className={`${
+            framed ? 'absolute' : 'fixed'
+          } bottom-[76px] left-3.5 z-30 w-11 h-11 rounded-full bg-[#0E2347] text-[#F3D27A] border-2 border-[#D4A13B] shadow-lg flex items-center justify-center text-lg font-extrabold active:scale-90 transition`}
+        >
+          ←
+        </button>
       )}
 
       {/* SCROLLABLE BODY */}
@@ -1454,6 +1444,7 @@ export default function MobileCrewApp({
                                         designation: picked.designation || picked.role || prev.designation,
                                         hq: picked.lobby || picked.station || prev.hq,
                                       }));
+                                      setAdminSelectedCrew(true);
                                       setAdminCrewSearch('');
                                     }}
                                     className="w-full text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0E2347] text-[11px] font-bold text-[#0E2347] flex items-center justify-between gap-2"
@@ -1469,6 +1460,11 @@ export default function MobileCrewApp({
                         </div>
                       )}
 
+                      {currentUser?.isAdmin && !adminSelectedCrew ? (
+                        <div className="py-5 text-center text-[11.5px] font-semibold text-slate-500">
+                          🔍 Search and select a Crew Member by Name or Crew ID above to view their details.
+                        </div>
+                      ) : (
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { key: 'name', label: 'Name', fallback: currentUser?.name || 'LOCO Crew', placeholder: 'Full Name' },
@@ -1532,6 +1528,7 @@ export default function MobileCrewApp({
                           </div>
                         ))}
                       </div>
+                      )}
                     </div>
                   )}
 
