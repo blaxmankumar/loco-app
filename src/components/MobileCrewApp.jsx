@@ -1334,6 +1334,12 @@ export default function MobileCrewApp({
                             if (editingCrewDash) {
                               try {
                                 localStorage.setItem('loco_crew_dashboard_profile', JSON.stringify(crewDashProfile));
+                                if (crewDashProfile.crewId) {
+                                  const rawMap = localStorage.getItem('loco_crew_profiles_by_id_v1');
+                                  const map = rawMap ? JSON.parse(rawMap) : {};
+                                  map[crewDashProfile.crewId] = crewDashProfile;
+                                  localStorage.setItem('loco_crew_profiles_by_id_v1', JSON.stringify(map));
+                                }
                               } catch {
                                 // ignore
                               }
@@ -1374,15 +1380,44 @@ export default function MobileCrewApp({
                                     key={picked.id}
                                     type="button"
                                     onClick={() => {
-                                      setCrewDashProfile((prev) => ({
-                                        ...prev,
-                                        name: picked.name || prev.name,
-                                        crewId: picked.employeeId || prev.crewId,
-                                        phone: picked.phone || prev.phone,
-                                        crewType: picked.role || prev.crewType,
-                                        designation: picked.designation || picked.role || prev.designation,
-                                        hq: picked.lobby || picked.station || prev.hq,
-                                      }));
+                                      let savedForPicked = null;
+                                      try {
+                                        const rawMap = localStorage.getItem('loco_crew_profiles_by_id_v1');
+                                        const map = rawMap ? JSON.parse(rawMap) : {};
+                                        savedForPicked = map[picked.employeeId] || null;
+                                      } catch {
+                                        savedForPicked = null;
+                                      }
+                                      setCrewDashProfile(
+                                        savedForPicked || {
+                                          name: picked.name || '',
+                                          crewId: picked.employeeId || '',
+                                          hrmsId: '',
+                                          phone: picked.phone || '',
+                                          fatherName: '',
+                                          crewType: picked.role || '',
+                                          designation: picked.designation || picked.role || '',
+                                          hq: picked.lobby || picked.station || '',
+                                          dob: '',
+                                          maritalStatus: '',
+                                          traction: 'Electric',
+                                          uid: '',
+                                          gradePay: '',
+                                          bloodGroup: '',
+                                          cliName: '',
+                                          appointmentDate: '',
+                                          lastPromotion: '',
+                                          address: '',
+                                          pmeDone: '',
+                                          pmeDue: '',
+                                          retDone: '',
+                                          retDue: '',
+                                          asigDone: '',
+                                          asigDue: '',
+                                          kavachDone: '',
+                                          kavachDue: '',
+                                        }
+                                      );
                                       setAdminSelectedCrew(true);
                                       setAdminCrewSearch('');
                                     }}
