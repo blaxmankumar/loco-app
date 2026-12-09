@@ -1320,27 +1320,29 @@ export default function MobileCrewApp({
                               : 'Personal Crew Record (Visible only to you & Admin)'}
                           </p>
                         </div>
-                        <button
-                          onClick={() => {
-                            if (editingCrewDash) {
-                              try {
-                                localStorage.setItem('loco_crew_dashboard_profile', JSON.stringify(crewDashProfile));
-                                if (crewDashProfile.crewId) {
-                                  const rawMap = localStorage.getItem('loco_crew_profiles_by_id_v1');
-                                  const map = rawMap ? JSON.parse(rawMap) : {};
-                                  map[crewDashProfile.crewId] = crewDashProfile;
-                                  localStorage.setItem('loco_crew_profiles_by_id_v1', JSON.stringify(map));
+                        {!currentUser?.isAdmin && (
+                          <button
+                            onClick={() => {
+                              if (editingCrewDash) {
+                                try {
+                                  localStorage.setItem('loco_crew_dashboard_profile', JSON.stringify(crewDashProfile));
+                                  if (crewDashProfile.crewId) {
+                                    const rawMap = localStorage.getItem('loco_crew_profiles_by_id_v1');
+                                    const map = rawMap ? JSON.parse(rawMap) : {};
+                                    map[crewDashProfile.crewId] = crewDashProfile;
+                                    localStorage.setItem('loco_crew_profiles_by_id_v1', JSON.stringify(map));
+                                  }
+                                } catch {
+                                  // ignore
                                 }
-                              } catch {
-                                // ignore
                               }
-                            }
-                            setEditingCrewDash((v) => !v);
-                          }}
-                          className="px-3 py-1 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
-                        >
-                          {editingCrewDash ? 'Save' : 'Edit'}
-                        </button>
+                              setEditingCrewDash((v) => !v);
+                            }}
+                            className="px-3 py-1 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold"
+                          >
+                            {editingCrewDash ? 'Save' : 'Edit'}
+                          </button>
+                        )}
                       </div>
 
                       {currentUser?.isAdmin && (
