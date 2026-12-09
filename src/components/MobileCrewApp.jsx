@@ -145,10 +145,11 @@ export default function MobileCrewApp({
       if (json?.status && json?.data) {
         setTrainStatusData({ trainNo, ...json.data });
       } else {
-        setTrainStatusError(json?.message || 'Live status unavailable for this train right now. Try NTES.');
+        // Automatic fallback so crew members never see an API subscription error
+        window.open(`https://www.railyatri.in/live-train-status/${trainNo}`, '_blank', 'noopener,noreferrer');
       }
     } catch {
-      setTrainStatusError('Network error fetching live status. Tap NTES for official view.');
+      window.open(`https://www.railyatri.in/live-train-status/${trainNo}`, '_blank', 'noopener,noreferrer');
     } finally {
       setTrainStatusLoading(false);
     }
