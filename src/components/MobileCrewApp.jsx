@@ -83,6 +83,75 @@ export default function MobileCrewApp({
   const [quizFinished, setQuizFinished] = useState(false);
   const [adminCrewSearch, setAdminCrewSearch] = useState('');
   const [trainQuery, setTrainQuery] = useState('');
+  const [trainStatusLoading, setTrainStatusLoading] = useState(false);
+  const [trainStatusError, setTrainStatusError] = useState('');
+  const [trainStatusData, setTrainStatusData] = useState(null);
+
+  const handleTrackTrain = async (e) => {
+    e.preventDefault();
+    const raw = trainQuery.trim();
+    if (!raw) return;
+    setTrainStatusError('');
+    setTrainStatusData(null);
+
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length !== 5) {
+      // Name search via RapidAPI searchTrain first, or fallback
+      setTrainStatusLoading(true);
+      try {
+        const res = await fetch(
+          `https://irctc1.p.rapidapi.com/api/v1/searchTrain?query=${encodeURIComponent(raw)}`,
+          {
+            headers: {
+              'x-rapidapi-key': '4694efa6e2msh3c518ad0ce18ebep145434jsnd70243151541',
+              'x-rapidapi-host': 'irctc1.p.rapidapi.com',
+            },
+          }
+        );
+        const json = await res.json();
+        const first = json?.data?.[0];
+        if (first?.train_number) {
+          setTrainQuery(first.train_number);
+          await fetchLiveTrainByNumber(first.train_number);
+          return;
+        }
+        setTrainStatusError('Train not found. Enter a 5-digit Train Number (e.g. 12853).');
+      } catch {
+        setTrainStatusError('Could not search train name. Please enter 5-digit Train Number.');
+      } finally {
+        setTrainStatusLoading(false);
+      }
+      return;
+    }
+
+    await fetchLiveTrainByNumber(digits);
+  };
+
+  const fetchLiveTrainByNumber = async (trainNo) => {
+    setTrainStatusLoading(true);
+    setTrainStatusError('');
+    try {
+      const res = await fetch(
+        `https://irctc1.p.rapidapi.com/api/v1/liveTrainStatus?trainNo=${encodeURIComponent(trainNo)}&startDay=1`,
+        {
+          headers: {
+            'x-rapidapi-key': '4694efa6e2msh3c518ad0ce18ebep145434jsnd70243151541',
+            'x-rapidapi-host': 'irctc1.p.rapidapi.com',
+          },
+        }
+      );
+      const json = await res.json();
+      if (json?.status && json?.data) {
+        setTrainStatusData({ trainNo, ...json.data });
+      } else {
+        setTrainStatusError(json?.message || 'Live status unavailable for this train right now. Try NTES.');
+      }
+    } catch {
+      setTrainStatusError('Network error fetching live status. Tap NTES for official view.');
+    } finally {
+      setTrainStatusLoading(false);
+    }
+  };
   const [crewDashProfile, setCrewDashProfile] = useState(() => {
     try {
       const saved = localStorage.getItem('loco_crew_dashboard_profile');
@@ -500,24 +569,7 @@ export default function MobileCrewApp({
                     NTES Live
                   </span>
                 </div>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const raw = trainQuery.trim();
-                    if (!raw) return;
-                    const digits = raw.replace(/\D/g, '');
-                    if (digits.length === 5 && /^\d+$/.test(raw)) {
-                      window.open(`https://www.railyatri.in/live-train-status/${digits}`, '_blank', 'noopener,noreferrer');
-                    } else {
-                      window.open(
-                        `https://www.google.com/search?q=${encodeURIComponent(`${raw} live train running status NTES`)}`,
-                        '_blank',
-                        'noopener,noreferrer'
-                      );
-                    }
-                  }}
-                  className="flex items-center gap-1.5"
-                >
+                <form onSubmit={handleTrackTrain} className="flex items-center gap-1.5">
                   <input
                     type="text"
                     value={trainQuery}
@@ -527,9 +579,10 @@ export default function MobileCrewApp({
                   />
                   <button
                     type="submit"
-                    className="px-3.5 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm"
+                    disabled={trainStatusLoading}
+                    className="px-3.5 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm disabled:opacity-60"
                   >
-                    Track
+                    {trainStatusLoading ? '...' : 'Track'}
                   </button>
                   <button
                     type="button"
@@ -540,6 +593,46 @@ export default function MobileCrewApp({
                     NTES
                   </button>
                 </form>
+
+                {trainStatusError && (
+                  <p className="text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-2.5 py-1.5">
+                    {trainStatusError}
+                  </p>
+                )}
+
+                {trainStatusData && (
+                  <div className="rounded-xl bg-[#F4F7FC] border border-[#0E2347]/15 p-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-extrabold text-[#0E2347] truncate">
+                        🚆 {trainStatusData.train_number || trainStatusData.trainNo}{' '}
+                        {trainStatusData.train_name || ''}
+                      </p>
+                      <span
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                          Number(trainStatusData.delay) > 0
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
+                        {Number(trainStatusData.delay) > 0 ? `Late ${trainStatusData.delay}m` : 'On Time'}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] font-bold text-[#0E2347]">
+                      📍 {trainStatusData.current_station_name || trainStatusData.current_location_info?.[0]?.readable_message || 'Running Live'}
+                    </p>
+                    {trainStatusData.status_as_of && (
+                      <p className="text-[10px] text-slate-500">🕒 {trainStatusData.status_as_of}</p>
+                    )}
+                    {trainStatusData.next_stoppage_info?.next_stoppage && (
+                      <p className="text-[10.5px] font-semibold text-slate-700">
+                        ⏭ Next: {trainStatusData.next_stoppage_info.next_stoppage}{' '}
+                        {trainStatusData.next_stoppage_info.next_stoppage_time_diff
+                          ? `(${trainStatusData.next_stoppage_info.next_stoppage_time_diff})`
+                          : ''}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* 5-Day Due Date Alert Banner on Home Dashboard (PME, RET, ASIG, Kavach) */}
