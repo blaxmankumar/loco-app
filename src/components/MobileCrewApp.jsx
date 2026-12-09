@@ -153,6 +153,7 @@ export default function MobileCrewApp({
   const [quizSelected, setQuizSelected] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
+  const [adminCrewSearch, setAdminCrewSearch] = useState('');
   const [crewDashProfile, setCrewDashProfile] = useState(() => {
     try {
       const saved = localStorage.getItem('loco_crew_dashboard_profile');
@@ -1201,32 +1202,52 @@ export default function MobileCrewApp({
                       {currentUser?.isAdmin && (
                         <div className="p-2.5 rounded-xl bg-[#F4F7FC] border border-slate-200 space-y-1.5">
                           <p className="text-[10.5px] font-extrabold text-[#0E2347]">
-                            Admin: Switch / Inspect Any Crew Member
+                            Admin: Search Crew by Name or Crew ID
                           </p>
-                          <select
-                            onChange={(e) => {
-                              const picked = contacts.find((c) => c.id === e.target.value);
-                              if (picked) {
-                                setCrewDashProfile((prev) => ({
-                                  ...prev,
-                                  name: picked.name || prev.name,
-                                  crewId: picked.employeeId || prev.crewId,
-                                  crewType: picked.role || prev.crewType,
-                                  designation: picked.designation || picked.role || prev.designation,
-                                  hq: picked.lobby || picked.station || prev.hq,
-                                }));
-                              }
-                            }}
-                            defaultValue=""
+                          <input
+                            type="text"
+                            value={adminCrewSearch}
+                            onChange={(e) => setAdminCrewSearch(e.target.value)}
+                            placeholder="Type Name or Crew ID (e.g. BSP1042)..."
                             className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#0E2347]"
-                          >
-                            <option value="">-- Select Crew Member ({contacts.length} total) --</option>
-                            {contacts.slice(0, 200).map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.name} ({c.employeeId || c.station}) — {c.lobby}
-                              </option>
-                            ))}
-                          </select>
+                          />
+                          {adminCrewSearch.trim().length > 0 && (
+                            <div className="max-h-36 overflow-y-auto space-y-1 pt-1">
+                              {contacts
+                                .filter((c) => {
+                                  const q = adminCrewSearch.trim().toLowerCase();
+                                  return (
+                                    (c.name || '').toLowerCase().includes(q) ||
+                                    (c.employeeId || '').toLowerCase().includes(q)
+                                  );
+                                })
+                                .slice(0, 15)
+                                .map((picked) => (
+                                  <button
+                                    key={picked.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setCrewDashProfile((prev) => ({
+                                        ...prev,
+                                        name: picked.name || prev.name,
+                                        crewId: picked.employeeId || prev.crewId,
+                                        phone: picked.phone || prev.phone,
+                                        crewType: picked.role || prev.crewType,
+                                        designation: picked.designation || picked.role || prev.designation,
+                                        hq: picked.lobby || picked.station || prev.hq,
+                                      }));
+                                      setAdminCrewSearch('');
+                                    }}
+                                    className="w-full text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0E2347] text-[11px] font-bold text-[#0E2347] flex items-center justify-between gap-2"
+                                  >
+                                    <span className="truncate">{picked.name}</span>
+                                    <span className="text-[10px] text-slate-500 shrink-0">
+                                      {picked.employeeId || picked.station} · {picked.station}
+                                    </span>
+                                  </button>
+                                ))}
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -1234,6 +1255,8 @@ export default function MobileCrewApp({
                         {[
                           { key: 'name', label: 'Name', fallback: currentUser?.name || 'LOCO Crew', placeholder: 'Full Name' },
                           { key: 'crewId', label: 'Crew ID', fallback: currentUser?.employeeId || 'BSP-LP-001', placeholder: 'e.g. BSP1042' },
+                          { key: 'hrmsId', label: 'HRMS ID', fallback: '—', placeholder: 'e.g. ABCDEF' },
+                          { key: 'phone', label: 'Phone Number', fallback: currentUser?.phone || '—', placeholder: '10-digit Mobile' },
                           { key: 'fatherName', label: "Father's Name", fallback: '—', placeholder: "Father's Name" },
                           { key: 'crewType', label: 'Crew Type', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'LP / ALP / CLI' },
                           { key: 'designation', label: 'Designation', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'e.g. Sr. LP Goods' },
