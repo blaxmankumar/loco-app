@@ -89,71 +89,30 @@ export default function MobileCrewApp({
   const [trainStatusError, setTrainStatusError] = useState('');
   const [trainStatusData, setTrainStatusData] = useState(null);
 
-  const handleTrackTrain = async (e) => {
-    e.preventDefault();
-    const raw = trainQuery.trim();
-    if (!raw) return;
-    setTrainStatusError('');
-    setTrainStatusData(null);
+  const openWhereIsMyTrain = (rawQuery) => {
+    const clean = (rawQuery || '').trim();
+    const digits = clean.replace(/\D/g, '');
+    const fallbackUrl =
+      digits.length === 5
+        ? `https://www.railyatri.in/live-train-status/${digits}`
+        : `https://www.google.com/search?q=${encodeURIComponent(`${clean || 'Indian Railways'} live train running status`)}`;
 
-    const digits = raw.replace(/\D/g, '');
-    if (digits.length !== 5) {
-      // Name search via RapidAPI searchTrain first, or fallback
-      setTrainStatusLoading(true);
-      try {
-        const res = await fetch(
-          `https://irctc1.p.rapidapi.com/api/v1/searchTrain?query=${encodeURIComponent(raw)}`,
-          {
-            headers: {
-              'x-rapidapi-key': '4694efa6e2msh3c518ad0ce18ebep145434jsnd70243151541',
-              'x-rapidapi-host': 'irctc1.p.rapidapi.com',
-            },
-          }
-        );
-        const json = await res.json();
-        const first = json?.data?.[0];
-        if (first?.train_number) {
-          setTrainQuery(first.train_number);
-          await fetchLiveTrainByNumber(first.train_number);
-          return;
-        }
-        setTrainStatusError('Train not found. Enter a 5-digit Train Number (e.g. 12853).');
-      } catch {
-        setTrainStatusError('Could not search train name. Please enter 5-digit Train Number.');
-      } finally {
-        setTrainStatusLoading(false);
-      }
-      return;
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
+    if (isAndroid) {
+      const intentUrl = `intent://#Intent;package=com.whereismytrain.android;S.browser_fallback_url=${encodeURIComponent(
+        fallbackUrl
+      )};end`;
+      window.location.href = intentUrl;
+    } else {
+      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
     }
-
-    await fetchLiveTrainByNumber(digits);
   };
 
-  const fetchLiveTrainByNumber = async (trainNo) => {
-    setTrainStatusLoading(true);
+  const handleTrackTrain = (e) => {
+    e.preventDefault();
     setTrainStatusError('');
-    try {
-      const res = await fetch(
-        `https://irctc1.p.rapidapi.com/api/v1/liveTrainStatus?trainNo=${encodeURIComponent(trainNo)}&startDay=1`,
-        {
-          headers: {
-            'x-rapidapi-key': '4694efa6e2msh3c518ad0ce18ebep145434jsnd70243151541',
-            'x-rapidapi-host': 'irctc1.p.rapidapi.com',
-          },
-        }
-      );
-      const json = await res.json();
-      if (json?.status && json?.data) {
-        setTrainStatusData({ trainNo, ...json.data });
-      } else {
-        // Automatic fallback so crew members never see an API subscription error
-        window.open(`https://www.railyatri.in/live-train-status/${trainNo}`, '_blank', 'noopener,noreferrer');
-      }
-    } catch {
-      window.open(`https://www.railyatri.in/live-train-status/${trainNo}`, '_blank', 'noopener,noreferrer');
-    } finally {
-      setTrainStatusLoading(false);
-    }
+    setTrainStatusData(null);
+    openWhereIsMyTrain(trainQuery);
   };
   const [crewDashProfile, setCrewDashProfile] = useState(() => {
     try {
