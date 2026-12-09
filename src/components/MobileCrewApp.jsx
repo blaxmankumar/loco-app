@@ -335,7 +335,87 @@ export default function MobileCrewApp({
       ? 'goodEvening'
       : 'goodNight';
 
-  const visibleLobbies = dirDivision === 'All' ? ALL_LOBBIES : DIVISION_LOBBIES[dirDivision] || [];
+  const [customLobbies, setCustomLobbies] = useState(() => {
+    try {
+      const saved = localStorage.getItem('loco_custom_lobbies_v1');
+      return saved ? JSON.parse(saved) : { Bilaspur: [], Raipur: [], Nagpur: [] };
+    } catch {
+      return { Bilaspur: [], Raipur: [], Nagpur: [] };
+    }
+  });
+  const [showAddLobby, setShowAddLobby] = useState(false);
+  const [newLobbyDiv, setNewLobbyDiv] = useState('Bilaspur');
+  const [newLobbyName, setNewLobbyName] = useState('');
+
+  const [customNotices, setCustomNotices] = useState(() => {
+    try {
+      const saved = localStorage.getItem('loco_custom_notices_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showAddNoticeForm, setShowAddNoticeForm] = useState(false);
+  const [newNoticeTitle, setNewNoticeTitle] = useState('');
+  const [newNoticeBody, setNewNoticeBody] = useState('');
+  const [newNoticeCat, setNewNoticeCat] = useState('Safety');
+
+  const handleAddNotice = (e) => {
+    e.preventDefault();
+    const title = newNoticeTitle.trim();
+    if (!title) return;
+    const entry = {
+      id: `custom-not-${Date.now()}`,
+      title,
+      description: newNoticeBody.trim() || title,
+      category: newNoticeCat,
+      priority: newNoticeCat === 'Safety',
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      issuedBy: currentUser?.name || 'Admin',
+      division: currentUser?.division || 'Bilaspur',
+    };
+    const next = [entry, ...customNotices];
+    setCustomNotices(next);
+    try {
+      localStorage.setItem('loco_custom_notices_v1', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    setNewNoticeTitle('');
+    setNewNoticeBody('');
+    setShowAddNoticeForm(false);
+  };
+
+  const allNotices = [...customNotices, ...notices];
+
+  const handleAddLobby = (e) => {
+    e.preventDefault();
+    const clean = newLobbyName.trim();
+    if (!clean) return;
+    setCustomLobbies((prev) => {
+      const existing = prev[newLobbyDiv] || [];
+      if (existing.includes(clean)) return prev;
+      const next = { ...prev, [newLobbyDiv]: [...existing, clean] };
+      try {
+        localStorage.setItem('loco_custom_lobbies_v1', JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+    setNewLobbyName('');
+    setShowAddLobby(false);
+  };
+
+  const mergedDivisionLobbies = {
+    Bilaspur: [...(DIVISION_LOBBIES.Bilaspur || []), ...(customLobbies.Bilaspur || [])],
+    Raipur: [...(DIVISION_LOBBIES.Raipur || []), ...(customLobbies.Raipur || [])],
+    Nagpur: [...(DIVISION_LOBBIES.Nagpur || []), ...(customLobbies.Nagpur || [])],
+  };
+  const visibleLobbies =
+    dirDivision === 'All'
+      ? [...mergedDivisionLobbies.Bilaspur, ...mergedDivisionLobbies.Raipur, ...mergedDivisionLobbies.Nagpur]
+      : mergedDivisionLobbies[dirDivision] || [];
 
   const priorityNotice = notices.find((n) => n.priority) || notices[0];
 
@@ -641,7 +721,12 @@ export default function MobileCrewApp({
               </div>
 
               {dirSegment === 'official' ? (
-                <ImportantNumbersPanel compact divisionFilter={dirDivision} lobbyFilter={dirLobby} />
+                <ImportantNumbersPanel
+                  compact
+                  divisionFilter={dirDivision}
+                  lobbyFilter={dirLobby}
+                  isAdmin={Boolean(currentUser?.isAdmin)}
+                />
               ) : (
                 <>
               <div className="relative">
@@ -699,6 +784,49 @@ export default function MobileCrewApp({
                   ))}
                 </select>
               </div>
+
+              {currentUser?.isAdmin && (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddLobby((v) => !v)}
+                    className="w-full py-1.5 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[11px] font-extrabold shadow-sm"
+                  >
+                    {showAddLobby ? 'Close Add Lobby' : '+ Add New Lobby (Admin Only)'}
+                  </button>
+                  {showAddLobby && (
+                    <form
+                      onSubmit={handleAddLobby}
+                      className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5"
+                    >
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <select
+                          value={newLobbyDiv}
+                          onChange={(e) => setNewLobbyDiv(e.target.value)}
+                          className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                        >
+                          {DIVISIONS.map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                        <input
+                          value={newLobbyName}
+                          onChange={(e) => setNewLobbyName(e.target.value)}
+                          placeholder="e.g. Champa (CPH)"
+                          required
+                          className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="w-full py-1.5 rounded-lg bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold"
+                      >
+                        Save Lobby
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
 
               <div className="flex items-center justify-between text-[10.5px] font-bold text-slate-500 px-0.5">
                 <span>Showing {Math.min(dirLimit, filteredContacts.length)} of {filteredContacts.length} crew</span>
@@ -836,6 +964,57 @@ export default function MobileCrewApp({
                 ))}
               </div>
 
+              {currentUser?.isAdmin && (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewNoticeCat(hubSegment === 'Operations' ? 'Operations' : hubSegment === 'Recent Activity' ? 'Activity' : 'Safety');
+                      setShowAddNoticeForm((v) => !v);
+                    }}
+                    className="w-full py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-[11.5px] font-extrabold shadow-sm"
+                  >
+                    {showAddNoticeForm ? 'Close Add Form' : `+ Add ${hubSegment} (Admin Only)`}
+                  </button>
+                  {showAddNoticeForm && (
+                    <form
+                      onSubmit={handleAddNotice}
+                      className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"
+                    >
+                      <select
+                        value={newNoticeCat}
+                        onChange={(e) => setNewNoticeCat(e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                      >
+                        <option value="Operations">Operations</option>
+                        <option value="Safety">Safety Alert</option>
+                        <option value="Activity">Recent Activity</option>
+                      </select>
+                      <input
+                        value={newNoticeTitle}
+                        onChange={(e) => setNewNoticeTitle(e.target.value)}
+                        placeholder="Title (e.g. Caution Order / Safety Circular)"
+                        required
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      />
+                      <textarea
+                        value={newNoticeBody}
+                        onChange={(e) => setNewNoticeBody(e.target.value)}
+                        placeholder="Details / Message..."
+                        rows={2}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full py-1.5 rounded-lg bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold"
+                      >
+                        Publish Notice
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
               {hubSegment === 'Operations' && (
                 <div className="space-y-2">
                   <h3 className="text-[13px] font-extrabold text-[#0E2347]">Operations Notices</h3>
@@ -865,7 +1044,7 @@ export default function MobileCrewApp({
               {hubSegment === 'Safety Alert' && (
                 <div className="space-y-2">
                   <h3 className="text-[13px] font-extrabold text-[#0E2347]">Safety Alerts</h3>
-                  {notices
+                  {allNotices
                     .filter((n) => (n.category || '').toLowerCase() === 'safety' || n.priority)
                     .map((n) => (
                       <div

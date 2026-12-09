@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { MessageCircle, Phone, Search } from 'lucide-react';
+import { MessageCircle, Phone, Plus, Search, X } from 'lucide-react';
 import { IMPORTANT_PHONE_CATEGORIES, IMPORTANT_PHONE_NUMBERS } from '../data/importantNumbers';
+
+const CUSTOM_CALLBOOK_KEY = 'loco_custom_callbook_v1';
 
 export default function ImportantNumbersPanel({
   compact = false,
   dark = false,
   divisionFilter = 'All',
   lobbyFilter = 'All',
+  isAdmin = false,
 }) {
   const mappedCat =
     divisionFilter === 'Bilaspur'
@@ -19,6 +22,42 @@ export default function ImportantNumbersPanel({
 
   const [cat, setCat] = useState(mappedCat);
   const [q, setQ] = useState('');
+  const [customNumbers, setCustomNumbers] = useState(() => {
+    try {
+      const saved = localStorage.getItem(CUSTOM_CALLBOOK_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newCat, setNewCat] = useState('Bilaspur TLC');
+
+  const handleAddNumber = (e) => {
+    e.preventDefault();
+    const cleanName = newName.trim();
+    const cleanDial = newPhone.replace(/[^\d+]/g, '');
+    if (!cleanName || !cleanDial) return;
+    const entry = {
+      id: `custom-cb-${Date.now()}`,
+      category: newCat,
+      name: cleanName,
+      dial: cleanDial,
+      display: newPhone.trim(),
+    };
+    const updated = [entry, ...customNumbers];
+    setCustomNumbers(updated);
+    try {
+      localStorage.setItem(CUSTOM_CALLBOOK_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore storage quota errors
+    }
+    setNewName('');
+    setNewPhone('');
+    setShowAddForm(false);
+  };
 
   React.useEffect(() => {
     setCat(mappedCat);
@@ -30,7 +69,7 @@ export default function ImportantNumbersPanel({
     const lobbyCode = lobbyCodeMatch ? lobbyCodeMatch[1].toLowerCase() : '';
     const lobbyWord = lobbyFilter !== 'All' ? lobbyFilter.split('(')[0].trim().toLowerCase() : '';
 
-    return IMPORTANT_PHONE_NUMBERS.filter((item) => {
+    return [...customNumbers, ...IMPORTANT_PHONE_NUMBERS].filter((item) => {
       if (cat === 'BSP Division') {
         if (item.category !== 'BSP Division' && item.category !== 'Bilaspur TLC') return false;
       } else if (cat !== 'All' && item.category !== cat) {
@@ -45,7 +84,7 @@ export default function ImportantNumbersPanel({
       if (!term) return true;
       return `${item.name} ${item.display} ${item.category}`.toLowerCase().includes(term);
     });
-  }, [cat, q, lobbyFilter]);
+  }, [cat, q, lobbyFilter, customNumbers]);
 
   const cardBg = dark
     ? 'bg-[#101F3C] border-white/10 text-slate-100'
@@ -54,14 +93,70 @@ export default function ImportantNumbersPanel({
   return (
     <div className={`rounded-2xl border shadow-card ${compact ? 'p-3' : 'p-5'} space-y-3 ${cardBg}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className={`${compact ? 'text-xs' : 'text-base'} font-extrabold`}>
-            Official SECR Call Book &amp; Important Numbers ({items.length})
-          </h3>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className={`${compact ? 'text-xs' : 'text-base'} font-extrabold`}>
+              Official SECR Call Book &amp; Important Numbers ({items.length})
+            </h3>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowAddForm((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold shadow-sm shrink-0"
+              >
+                {showAddForm ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                {showAddForm ? 'Close' : 'Add Number'}
+              </button>
+            )}
+          </div>
           <p className={`${compact ? 'text-[10px]' : 'text-xs'} ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Bilaspur TLC (52) · BSP · Raipur · NGP · CKP · SBP Lobbies, RPF/GRPF &amp; Controller
+            Bilaspur TLC (52) · BSP · Raipur · NGP · CKP · SBP Lobbies, RPF/GRP &amp; Controller
           </p>
         </div>
+
+        {isAdmin && showAddForm && (
+          <form
+            onSubmit={handleAddNumber}
+            className="w-full p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 space-y-2"
+          >
+            <p className="text-[11px] font-extrabold text-[#0E2347]">
+              Add New Call Book / TLC Number (Admin Only)
+            </p>
+            <div className="grid grid-cols-1 gap-1.5">
+              <select
+                value={newCat}
+                onChange={(e) => setNewCat(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-[#0E2347]"
+              >
+                {IMPORTANT_PHONE_CATEGORIES.filter((c) => c !== 'All').map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Name / Designation (e.g. CTLC / Lobby Name)"
+                required
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-[#0E2347]"
+              />
+              <input
+                value={newPhone}
+                onChange={(e) => setNewPhone(e.target.value)}
+                placeholder="Phone / CUG Number"
+                required
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-[#0E2347]"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-1.5 rounded-lg bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold"
+            >
+              Save to Call Book / TLC
+            </button>
+          </form>
+        )}
         <div className={`relative ${compact ? 'w-full' : 'w-64'}`}>
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
