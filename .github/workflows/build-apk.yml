@@ -83,6 +83,23 @@ jobs:
             fs.writeFileSync(p, xml, "utf8");
           '
 
+          # 4b. Inject native Android OnBackPressedCallback into MainActivity.java so back gesture/button NEVER exits from folders
+          node --input-type=commonjs -e '
+            const fs = require("fs");
+            const path = require("path");
+            const walk = (d) => fs.readdirSync(d).flatMap((f) => {
+              const p = path.join(d, f);
+              return fs.statSync(p).isDirectory() ? walk(p) : [p];
+            });
+            const mainAct = walk("android/app/src/main/java").find((f) => f.endsWith("MainActivity.java"));
+            if (mainAct) {
+              const pkgLine = fs.readFileSync(mainAct, "utf8").split("\n").find((l) => l.startsWith("package "));
+              const code = `${pkgLine}\n\nimport android.os.Bundle;\nimport androidx.activity.OnBackPressedCallback;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {\n            @Override\n            public void handleOnBackPressed() {\n                if (getBridge() != null && getBridge().getWebView() != null && getBridge().getWebView().canGoBack()) {\n                    getBridge().getWebView().goBack();\n                } else {\n                    setEnabled(false);\n                    getOnBackPressedDispatcher().onBackPressed();\n                }\n            }\n        });\n    }\n}\n`;
+              fs.writeFileSync(mainAct, code, "utf8");
+              console.log("Patched MainActivity.java:", mainAct);
+            }
+          '
+
           # 5. Verify launcher icons & manifest cleanly before Gradle runs
           find android/app/src/main/res -name 'ic_launcher*' | sort
           tail -n 12 android/app/build.gradle
