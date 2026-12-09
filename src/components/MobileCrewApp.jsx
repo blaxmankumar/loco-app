@@ -578,7 +578,7 @@ export default function MobileCrewApp({
                     Live Train Location
                   </p>
                   <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    NTES Live
+                    Live
                   </span>
                 </div>
                 <form onSubmit={handleTrackTrain} className="flex items-center gap-1.5">
@@ -592,17 +592,9 @@ export default function MobileCrewApp({
                   <button
                     type="submit"
                     disabled={trainStatusLoading}
-                    className="px-3.5 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl bg-[#0E2347] text-[#F3D27A] text-xs font-extrabold shrink-0 shadow-sm disabled:opacity-60"
                   >
                     {trainStatusLoading ? '...' : 'Track'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.open('https://enquiry.indianrail.gov.in/mntes/', '_blank', 'noopener,noreferrer')}
-                    className="px-2.5 py-2 rounded-xl bg-[#F4F7FC] border border-slate-200 text-[#0E2347] text-[11px] font-extrabold shrink-0"
-                    title="Open Official NTES"
-                  >
-                    NTES
                   </button>
                 </form>
 

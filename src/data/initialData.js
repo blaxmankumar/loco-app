@@ -284,52 +284,8 @@ function buildFullSecrContacts() {
 
 export const INITIAL_CONTACTS = buildFullSecrContacts();
 
-export const INITIAL_NOTICES = [
-  {
-    id: 'not-1',
-    title: 'Revised Duty Roster – Feb 2025',
-    body: 'Updated shift plan and station-wise deployment across Bilaspur, Raipur, and Durg lobbies. All Loco Pilots and Train Managers must acknowledge roster timings before 06:00 hrs.',
-    category: 'HRMS',
-    priority: true,
-    date: '04 Feb 2025',
-    timeLabel: 'Today, 09:30',
-    author: 'Station Control (SCL)',
-    attachmentName: 'Revised_Duty_Roster_Feb2025.pdf',
-  },
-  {
-    id: 'not-2',
-    title: 'Holiday Roster – Feb 2025',
-    body: 'Approved gazetted & restricted holiday crew allocation schedule for February 2025. Standby crew availability updated on HRMS portal.',
-    category: 'HRMS',
-    priority: false,
-    date: '04 Feb 2025',
-    timeLabel: 'Today, 07:40',
-    author: 'P. Singh (HRMS)',
-    attachmentName: 'Holiday_Roster_Feb_2025.docx',
-  },
-  {
-    id: 'not-3',
-    title: 'Safety Drill – Zone 3',
-    body: 'Mandatory emergency brake & signal failure simulation drill at Zone 3 yard tracks. Participation required for on-duty crew and station controllers.',
-    category: 'Safety',
-    priority: false,
-    date: '03 Feb 2025',
-    timeLabel: 'Yesterday, 18:20',
-    author: 'Chief Safety Officer',
-    attachmentName: 'Safety_Drill_Zone3_Brief.pdf',
-  },
-  {
-    id: 'not-4',
-    title: 'Updated Cleaning Protocols',
-    body: 'Revised coach sanitization and loco cab hygiene inspection checklist effective immediately at all major terminal lobbies.',
-    category: 'Operations',
-    priority: false,
-    date: '30 Jan 2025',
-    timeLabel: '03 Feb, 11:15',
-    author: 'Operations Desk',
-    attachmentName: 'Cleaning_Protocols_v2.pdf',
-  },
-];
+// Demo notices removed — only live Admin-published notices appear
+export const INITIAL_NOTICES = [];
 
 export const INITIAL_DOCUMENTS = [
   {
