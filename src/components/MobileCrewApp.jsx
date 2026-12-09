@@ -491,24 +491,35 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* FLOATING THUMB-REACHABLE BACK BUTTON (Lower-left, right above Bottom Nav on every folder & sub-screen) */}
+      {/* CLEAN HEADER-AREA BACK BAR (Below Android status bar, never behind notch) */}
       {(tab !== 'dashboard' || docCategory !== 'All') && (
-        <button
-          type="button"
-          onClick={() => {
-            if (tab === 'documents' && docCategory !== 'All') {
-              setDocCategory('All');
-            } else {
-              navigateTab('dashboard');
-            }
-          }}
-          className={`${
-            framed ? 'absolute' : 'fixed'
-          } bottom-[78px] left-3.5 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0E2347] text-[#F3D27A] border border-[#D4A13B]/70 text-xs font-extrabold shadow-lg active:scale-95 transition`}
-        >
-          <span className="text-sm leading-none">←</span>
-          <span>{tab === 'documents' && docCategory !== 'All' ? `Back` : 'Back'}</span>
-        </button>
+        <div className="bg-[#0E2347] px-3.5 pt-[max(36px,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              if (tab === 'documents' && docCategory !== 'All') {
+                setDocCategory('All');
+              } else {
+                navigateTab('dashboard');
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#E5B84B] to-[#F3D27A] text-[#0E2347] text-xs font-extrabold shadow-sm active:scale-95 transition"
+          >
+            <span className="text-sm leading-none">←</span>
+            <span>{tab === 'documents' && docCategory !== 'All' ? `Back to ${vaultGroup}` : 'Back'}</span>
+          </button>
+          <span className="text-[11.5px] font-bold text-blue-200/90 truncate max-w-[55%]">
+            {tab === 'documents' && docCategory !== 'All'
+              ? docCategory
+              : tab === 'directory'
+              ? 'Crew Directory'
+              : tab === 'notices'
+              ? 'Notices'
+              : tab === 'documents'
+              ? 'Documents'
+              : 'Profile'}
+          </span>
+        </div>
       )}
 
       {/* SCROLLABLE BODY */}
