@@ -1404,7 +1404,7 @@ export default function MobileCrewApp({
                 )}
 
                 {vaultGroup === 'Loco' && (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="space-y-2">
                     {[
                       'Conventional Locomotive',
                       'Three Phase Locomotive',
@@ -1412,17 +1412,22 @@ export default function MobileCrewApp({
                       'MEMU',
                       'Vande Bharat',
                       'Diesel Locomotive',
-                    ].map((cat) => {
+                    ].map((cat, idx) => {
                       const count = documents.filter((d) => d.category === cat).length;
                       return (
                         <button
                           key={cat}
                           onClick={() => openFolder(cat)}
-                          className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#EFF5FF] text-[#0E2347] border-blue-200/80 hover:border-[#0E2347] flex items-center justify-between gap-1"
+                          className="w-full px-3.5 py-3 rounded-xl text-[14px] font-extrabold text-left border transition bg-[#EFF5FF] text-[#0E2347] border-blue-200/80 hover:border-[#0E2347] flex items-center justify-between gap-2"
                         >
-                          <span className="truncate">🚆 {cat}</span>
+                          <span className="truncate flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{cat}</span>
+                          </span>
                           {count > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[9px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[10px] font-extrabold shrink-0">
                               {count}
                             </span>
                           )}
@@ -1433,7 +1438,7 @@ export default function MobileCrewApp({
                 )}
 
                 {vaultGroup === 'Utility' && (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="space-y-2">
                     {[
                       'Kavach',
                       'DPWCS',
@@ -1444,7 +1449,7 @@ export default function MobileCrewApp({
                       'Learning Portal',
                       'Link Portal',
                       'Others',
-                    ].map((cat) => {
+                    ].map((cat, idx) => {
                       const count = documents.filter((d) => d.category === cat).length;
                       return (
                         <button
@@ -1456,11 +1461,16 @@ export default function MobileCrewApp({
                               openFolder(cat);
                             }
                           }}
-                          className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold text-left border transition bg-[#FDF9EE] text-[#0E2347] border-[#D4A13B]/35 hover:border-[#D4A13B] flex items-center justify-between gap-1"
+                          className="w-full px-3.5 py-3 rounded-xl text-[14px] font-extrabold text-left border transition bg-[#FDF9EE] text-[#0E2347] border-[#D4A13B]/35 hover:border-[#D4A13B] flex items-center justify-between gap-2"
                         >
-                          <span className="truncate">📂 {cat}</span>
+                          <span className="truncate flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{cat}</span>
+                          </span>
                           {count > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[9px] font-extrabold shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[10px] font-extrabold shrink-0">
                               {count}
                             </span>
                           )}
@@ -1471,16 +1481,26 @@ export default function MobileCrewApp({
                 )}
 
                 {vaultGroup === 'CBC' && (
-                  <div className="grid grid-cols-2 gap-2">
-                    {['Crew Dashboard', 'CLI Dashboard'].map((cat) => {
+                  <div className="space-y-2">
+                    {['Crew Dashboard', 'CLI Dashboard'].map((cat, idx) => {
                       const count = documents.filter((d) => d.category === cat).length;
                       return (
                         <button
                           key={cat}
                           onClick={() => openFolder(cat)}
-                          className="px-3 py-3 rounded-xl text-[11.5px] font-extrabold text-center border transition bg-[#F5F3FF] text-[#0E2347] border-indigo-200 hover:border-[#0E2347]"
+                          className="w-full px-3.5 py-3 rounded-xl text-[14px] font-extrabold text-left border transition bg-[#F5F3FF] text-[#0E2347] border-indigo-200 hover:border-[#0E2347] flex items-center justify-between gap-2"
                         >
-                          📊 {cat} {count > 0 ? `(${count})` : ''}
+                          <span className="truncate flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{cat}</span>
+                          </span>
+                          {count > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#0E2347] text-[#F3D27A] text-[10px] font-extrabold shrink-0">
+                              {count}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
