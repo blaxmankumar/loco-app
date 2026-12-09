@@ -451,26 +451,6 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* SLEEK CIRCULAR ARROW BACK BUTTON (Floating lower-left above bottom nav, no text) */}
-      {(tab !== 'dashboard' || docCategory !== 'All') && (
-        <button
-          type="button"
-          onClick={() => {
-            if (tab === 'documents' && docCategory !== 'All') {
-              setDocCategory('All');
-            } else {
-              navigateTab('dashboard');
-            }
-          }}
-          aria-label="Go Back"
-          className={`${
-            framed ? 'absolute' : 'fixed'
-          } bottom-[76px] left-3.5 z-30 w-11 h-11 rounded-full bg-[#0E2347] text-[#F3D27A] border-2 border-[#D4A13B] shadow-lg flex items-center justify-center text-lg font-extrabold active:scale-90 transition`}
-        >
-          ←
-        </button>
-      )}
-
       {/* SCROLLABLE BODY */}
       <div className="flex-1 overflow-y-auto no-scrollbar pb-24">
         {/* ================= TAB 1: DASHBOARD (PHOTO 3) ================= */}
