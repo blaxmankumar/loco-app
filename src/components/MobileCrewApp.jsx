@@ -503,19 +503,26 @@ export default function MobileCrewApp({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const num = trainQuery.replace(/\D/g, '');
-                    if (!num) return;
-                    window.open(`https://www.railyatri.in/live-train-status/${num}`, '_blank', 'noopener,noreferrer');
+                    const raw = trainQuery.trim();
+                    if (!raw) return;
+                    const digits = raw.replace(/\D/g, '');
+                    if (digits.length === 5 && /^\d+$/.test(raw)) {
+                      window.open(`https://www.railyatri.in/live-train-status/${digits}`, '_blank', 'noopener,noreferrer');
+                    } else {
+                      window.open(
+                        `https://www.google.com/search?q=${encodeURIComponent(`${raw} live train running status NTES`)}`,
+                        '_blank',
+                        'noopener,noreferrer'
+                      );
+                    }
                   }}
                   className="flex items-center gap-1.5"
                 >
                   <input
                     type="text"
-                    inputMode="numeric"
-                    maxLength={5}
                     value={trainQuery}
                     onChange={(e) => setTrainQuery(e.target.value)}
-                    placeholder="Enter 5-digit Train No. (e.g. 12853)"
+                    placeholder="Train No. or Name (e.g. 12853 / Amarkantak)"
                     className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F7F9FC] border border-slate-200 text-xs font-bold text-[#0E2347] focus:outline-none focus:border-[#0E2347]"
                   />
                   <button
