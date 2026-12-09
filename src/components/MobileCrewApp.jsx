@@ -491,35 +491,24 @@ export default function MobileCrewApp({
         </div>
       )}
 
-      {/* STICKY IN-APP BACK BUTTON BAR (Visible on every folder & non-dashboard screen) */}
+      {/* FLOATING THUMB-REACHABLE BACK BUTTON (Lower-left, right above Bottom Nav on every folder & sub-screen) */}
       {(tab !== 'dashboard' || docCategory !== 'All') && (
-        <div className="sticky top-0 z-20 bg-[#0E2347] px-3.5 pt-[max(10px,env(safe-area-inset-top))] pb-2 flex items-center justify-between border-b border-white/10 shadow-sm">
-          <button
-            type="button"
-            onClick={() => {
-              if (tab === 'documents' && docCategory !== 'All') {
-                setDocCategory('All');
-              } else {
-                navigateTab('dashboard');
-              }
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#E5B84B] to-[#F3D27A] text-[#0E2347] text-xs font-extrabold shadow-sm active:scale-95 transition"
-          >
-            <span className="text-sm leading-none">←</span>
-            <span>{tab === 'documents' && docCategory !== 'All' ? `Back to ${vaultGroup}` : 'Back'}</span>
-          </button>
-          <span className="text-[11px] font-bold text-blue-200/90 truncate max-w-[55%]">
-            {tab === 'documents' && docCategory !== 'All'
-              ? docCategory
-              : tab === 'directory'
-              ? 'Crew Directory'
-              : tab === 'notices'
-              ? 'Notices'
-              : tab === 'documents'
-              ? 'Documents'
-              : 'Profile'}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (tab === 'documents' && docCategory !== 'All') {
+              setDocCategory('All');
+            } else {
+              navigateTab('dashboard');
+            }
+          }}
+          className={`${
+            framed ? 'absolute' : 'fixed'
+          } bottom-[78px] left-3.5 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0E2347] text-[#F3D27A] border border-[#D4A13B]/70 text-xs font-extrabold shadow-lg active:scale-95 transition`}
+        >
+          <span className="text-sm leading-none">←</span>
+          <span>{tab === 'documents' && docCategory !== 'All' ? `Back` : 'Back'}</span>
+        </button>
       )}
 
       {/* SCROLLABLE BODY */}
