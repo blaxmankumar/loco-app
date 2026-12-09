@@ -55,6 +55,7 @@ export default function MobileCrewApp({
     pendingApprovals,
     contacts,
     notices,
+    addNotice,
     documents,
     alerts,
     recentActivity,
@@ -375,29 +376,40 @@ export default function MobileCrewApp({
     reader.readAsDataURL(file);
   };
 
-  const handleAddNotice = (e) => {
+  const handleAddNotice = async (e) => {
     e.preventDefault();
     const title = newNoticeTitle.trim();
     if (!title) return;
     const entry = {
       id: `custom-not-${Date.now()}`,
       title,
+      body: newNoticeBody.trim() || title,
       description: newNoticeBody.trim() || title,
       category: newNoticeCat,
       priority: newNoticeCat === 'Safety',
       date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
       issuedBy: currentUser?.name || 'Admin',
       division: currentUser?.division || 'Bilaspur',
-      fileName: newNoticeFileName || undefined,
-      fileUrl: newNoticeFileUrl || undefined,
-      linkUrl: newNoticeLink.trim() || undefined,
+      fileName: newNoticeFileName || '',
+      fileUrl: newNoticeFileUrl || '',
+      linkUrl: newNoticeLink.trim() || '',
     };
-    const next = [entry, ...customNotices];
-    setCustomNotices(next);
-    try {
-      localStorage.setItem('loco_custom_notices_v1', JSON.stringify(next));
-    } catch {
-      // ignore
+    // Sync live to Firebase Firestore so ALL crew members receive it immediately!
+    if (typeof addNotice === 'function') {
+      try {
+        await addNotice(entry);
+      } catch {
+        const next = [entry, ...customNotices];
+        setCustomNotices(next);
+        try {
+          localStorage.setItem('loco_custom_notices_v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      const next = [entry, ...customNotices];
+      setCustomNotices(next);
     }
     setNewNoticeTitle('');
     setNewNoticeBody('');
