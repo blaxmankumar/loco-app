@@ -1438,6 +1438,7 @@ export default function MobileCrewApp({
                           { key: 'crewId', label: 'Crew ID', fallback: currentUser?.employeeId || 'BSP-LP-001', placeholder: 'e.g. BSP1042' },
                           { key: 'hrmsId', label: 'HRMS ID', fallback: '—', placeholder: 'e.g. ABCDEF' },
                           { key: 'phone', label: 'Phone Number', fallback: currentUser?.phone || '—', placeholder: '10-digit Mobile' },
+                          { key: 'familyEmergencyPhone', label: 'Family Emergency Contact', fallback: '—', placeholder: 'Emergency Mobile No.' },
                           { key: 'fatherName', label: "Father's Name", fallback: '—', placeholder: "Father's Name" },
                           { key: 'crewType', label: 'Crew Type', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'LP / ALP / CLI' },
                           { key: 'designation', label: 'Designation', fallback: currentUser?.role || 'Loco Pilot', placeholder: 'e.g. Sr. LP Goods' },
