@@ -739,14 +739,26 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
     try {
       // 1. Notice with real attachment
       if (isNotice) {
-        if (notice.attachmentUrl) {
-          window.open(notice.attachmentUrl, '_blank', 'noopener,noreferrer');
+        const httpUrl = /^https?:\/\//i.test(notice.attachmentUrl || '')
+          ? notice.attachmentUrl
+          : /^https?:\/\//i.test(notice.fileUrl || '')
+          ? notice.fileUrl
+          : /^https?:\/\//i.test(notice.linkUrl || '')
+          ? notice.linkUrl
+          : null;
+        const dataUrl =
+          notice.attachmentDataUrl ||
+          (String(notice.attachmentUrl || '').startsWith('data:') ? notice.attachmentUrl : null) ||
+          (String(notice.fileUrl || '').startsWith('data:') ? notice.fileUrl : null);
+
+        if (httpUrl) {
+          window.open(httpUrl, '_blank', 'noopener,noreferrer');
           return;
         }
-        if (notice.attachmentDataUrl) {
-          const blob = dataUrlToBlob(notice.attachmentDataUrl, 'application/pdf');
-          triggerBlobDownload(blob, notice.attachmentName || `${notice.title.replace(/\s+/g, '_')}.pdf`);
-          notify?.(`Downloaded ${notice.attachmentName || 'attachment'}`);
+        if (dataUrl) {
+          const blob = dataUrlToBlob(dataUrl, 'application/pdf');
+          triggerBlobDownload(blob, notice.attachmentName || notice.fileName || `${notice.title.replace(/\s+/g, '_')}.pdf`);
+          notify?.(`Downloaded ${notice.attachmentName || notice.fileName || 'attachment'}`);
           return;
         }
       }

@@ -799,8 +799,18 @@ export function AppStateProvider({ children }) {
       attachmentDataUrl = null;
     }
 
-    const safeFileUrl =
-      notice.fileUrl && String(notice.fileUrl).length <= 720000 ? notice.fileUrl : null;
+    const isHttp = (u) => /^https?:\/\//i.test(u || '');
+    const rawFileUrl = notice.fileUrl || '';
+    const inlineDataUrl =
+      attachmentDataUrl ||
+      (!isHttp(rawFileUrl) && rawFileUrl.startsWith('data:') && rawFileUrl.length <= 720000
+        ? rawFileUrl
+        : null);
+    const httpAttachmentUrl = isHttp(attachmentUrl)
+      ? attachmentUrl
+      : isHttp(rawFileUrl)
+      ? rawFileUrl
+      : null;
 
     const item = {
       id: `not-${Date.now()}`,
@@ -813,10 +823,10 @@ export function AppStateProvider({ children }) {
       timeLabel: 'Just now',
       author: notice.author || currentUser?.name || 'Admin Control Center',
       attachmentName: notice.attachmentName || notice.fileName || null,
-      attachmentUrl: attachmentUrl || safeFileUrl || null,
-      attachmentDataUrl,
+      attachmentUrl: httpAttachmentUrl,
+      attachmentDataUrl: inlineDataUrl,
       fileName: notice.fileName || notice.attachmentName || null,
-      fileUrl: safeFileUrl || attachmentUrl || attachmentDataUrl || null,
+      fileUrl: httpAttachmentUrl || inlineDataUrl || null,
       linkUrl: notice.linkUrl || null,
       createdAtMs: Date.now(),
     };
