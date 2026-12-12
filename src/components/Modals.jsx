@@ -671,7 +671,7 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
 
   const hasRealFile = item
     ? isNotice
-      ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl)
+      ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl || notice.fileUrl || notice.chunkCount > 0)
       : Boolean(doc.externalUrl || doc.dataUrl || doc.chunkCount > 0)
     : false;
 
@@ -749,7 +749,8 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
         const dataUrl =
           notice.attachmentDataUrl ||
           (String(notice.attachmentUrl || '').startsWith('data:') ? notice.attachmentUrl : null) ||
-          (String(notice.fileUrl || '').startsWith('data:') ? notice.fileUrl : null);
+          (String(notice.fileUrl || '').startsWith('data:') ? notice.fileUrl : null) ||
+          (notice.chunkCount > 0 ? await resolveDocumentDataUrl(notice) : null);
 
         if (httpUrl) {
           window.open(httpUrl, '_blank', 'noopener,noreferrer');

@@ -808,19 +808,60 @@ export function AppStateProvider({ children }) {
 
     const isHttp = (u) => /^https?:\/\//i.test(u || '');
     const rawFileUrl = notice.fileUrl || '';
-    const inlineDataUrl =
-      attachmentDataUrl ||
-      (!isHttp(rawFileUrl) && rawFileUrl.startsWith('data:') && rawFileUrl.length <= 720000
-        ? rawFileUrl
-        : null);
+    let fullDataUrl =
+      attachmentDataUrl || (!isHttp(rawFileUrl) && rawFileUrl.startsWith('data:') ? rawFileUrl : null);
+    if (!attachmentUrl && !fullDataUrl && notice.attachmentFile) {
+      try {
+        fullDataUrl = await readFileAsDataUrl(notice.attachmentFile);
+      } catch {
+        fullDataUrl = null;
+      }
+    }
     const httpAttachmentUrl = isHttp(attachmentUrl)
       ? attachmentUrl
       : isHttp(rawFileUrl)
       ? rawFileUrl
       : null;
 
+    let inlineDataUrl = httpAttachmentUrl ? null : fullDataUrl;
+    let chunkCount = 0;
+    const storageParentId = `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    // Same chunked Firestore storage as Documents (supports up to 7 MB on Spark free plan!)
+    if (isFirebaseConfigured && db && currentUser?.isAdmin && inlineDataUrl && inlineDataUrl.length > 700000) {
+      if (inlineDataUrl.length > 10 * 1024 * 1024) {
+        notify('File is larger than 7 MB. Please upload via link or compress file.', 'warning');
+        return;
+      }
+      const CHUNK_SIZE = 550000;
+      const chunks = [];
+      for (let i = 0; i < inlineDataUrl.length; i += CHUNK_SIZE) {
+        chunks.push(inlineDataUrl.slice(i, i + CHUNK_SIZE));
+      }
+      try {
+        await Promise.all(
+          chunks.map((chunkData, chunkIndex) =>
+            addDoc(collection(db, 'documents'), {
+              isChunk: true,
+              parentDocId: storageParentId,
+              chunkIndex,
+              chunkData,
+              createdAtMs: Date.now(),
+            })
+          )
+        );
+        chunkCount = chunks.length;
+        inlineDataUrl = null;
+      } catch (err) {
+        notify(`Notice file chunk upload failed: ${err.message}`, 'warning');
+        return;
+      }
+    }
+
     const item = {
-      id: `not-${Date.now()}`,
+      id: storageParentId,
+      storageParentId,
+      chunkCount,
       title: notice.title.trim(),
       body: (notice.body || notice.description || notice.title).trim(),
       description: (notice.description || notice.body || notice.title).trim(),
