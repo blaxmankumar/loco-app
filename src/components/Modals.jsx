@@ -671,7 +671,7 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
 
   const hasRealFile = item
     ? isNotice
-      ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl || notice.fileUrl || notice.chunkCount > 0)
+      ? Boolean(notice.attachmentUrl || notice.attachmentDataUrl || notice.fileUrl || notice.linkUrl || notice.chunkCount > 0)
       : Boolean(doc.externalUrl || doc.dataUrl || doc.chunkCount > 0)
     : false;
 
