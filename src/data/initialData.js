@@ -406,22 +406,8 @@ export const INITIAL_DOCUMENTS = [
   },
 ];
 
-export const INITIAL_ALERTS = [
-  {
-    id: 'alt-1',
-    title: 'Security Notice',
-    message: 'Heightened vigilance at major stations. Report unattended baggage to RPF 182 immediately.',
-    severity: 'critical',
-    time: 'Today, 10:05',
-  },
-  {
-    id: 'alt-2',
-    title: 'Operational Alert',
-    message: 'Track maintenance on Route B-12 (11:00 – 15:00). Caution order 30 km/h enforced.',
-    severity: 'warning',
-    time: 'Today, 08:40',
-  },
-];
+// Sticky demo alerts removed — only real live Admin notices/alerts appear
+export const INITIAL_ALERTS = [];
 
 export const INITIAL_INCIDENTS = [
   {

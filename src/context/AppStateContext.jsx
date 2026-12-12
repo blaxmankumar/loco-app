@@ -116,7 +116,16 @@ export function AppStateProvider({ children }) {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return { ...defaultState, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        const demoNoticeIds = new Set(['not-1', 'not-2', 'not-3', 'not-4']);
+        const demoAlertIds = new Set(['alt-1', 'alt-2', 'alt-3', 'al-1', 'al-2', 'al-3']);
+        if (Array.isArray(parsed.notices)) {
+          parsed.notices = parsed.notices.filter((n) => !demoNoticeIds.has(n.id));
+        }
+        if (Array.isArray(parsed.alerts)) {
+          parsed.alerts = parsed.alerts.filter((a) => !demoAlertIds.has(a.id));
+        }
+        return { ...defaultState, ...parsed };
       }
     } catch {
       // ignore storage errors
@@ -790,18 +799,25 @@ export function AppStateProvider({ children }) {
       attachmentDataUrl = null;
     }
 
+    const safeFileUrl =
+      notice.fileUrl && String(notice.fileUrl).length <= 720000 ? notice.fileUrl : null;
+
     const item = {
       id: `not-${Date.now()}`,
       title: notice.title.trim(),
-      body: notice.body.trim(),
+      body: (notice.body || notice.description || notice.title).trim(),
+      description: (notice.description || notice.body || notice.title).trim(),
       category: notice.category || 'Operations',
       priority: Boolean(notice.priority),
       date: nowLabel,
       timeLabel: 'Just now',
       author: notice.author || currentUser?.name || 'Admin Control Center',
-      attachmentName: notice.attachmentName || null,
-      attachmentUrl,
+      attachmentName: notice.attachmentName || notice.fileName || null,
+      attachmentUrl: attachmentUrl || safeFileUrl || null,
       attachmentDataUrl,
+      fileName: notice.fileName || notice.attachmentName || null,
+      fileUrl: safeFileUrl || attachmentUrl || attachmentDataUrl || null,
+      linkUrl: notice.linkUrl || null,
       createdAtMs: Date.now(),
     };
 
