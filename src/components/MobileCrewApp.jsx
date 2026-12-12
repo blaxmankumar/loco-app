@@ -313,11 +313,13 @@ export default function MobileCrewApp({
   const [newNoticeCat, setNewNoticeCat] = useState('Safety');
   const [newNoticeFileName, setNewNoticeFileName] = useState('');
   const [newNoticeFileUrl, setNewNoticeFileUrl] = useState('');
+  const [newNoticeFile, setNewNoticeFile] = useState(null);
   const [newNoticeLink, setNewNoticeLink] = useState('');
 
   const handleNoticeFilePick = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setNewNoticeFile(file);
     setNewNoticeFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
@@ -344,6 +346,9 @@ export default function MobileCrewApp({
       division: currentUser?.division || 'Bilaspur',
       fileName: newNoticeFileName || '',
       fileUrl: newNoticeFileUrl || '',
+      attachmentFile: newNoticeFile || null,
+      attachmentName: newNoticeFileName || '',
+      attachmentDataUrl: newNoticeFileUrl || null,
       linkUrl: newNoticeLink.trim() || '',
     };
     // Sync live to Firebase Firestore so ALL crew members receive it immediately!
@@ -367,6 +372,7 @@ export default function MobileCrewApp({
     setNewNoticeBody('');
     setNewNoticeFileName('');
     setNewNoticeFileUrl('');
+    setNewNoticeFile(null);
     setNewNoticeLink('');
     setShowAddNoticeForm(false);
   };
