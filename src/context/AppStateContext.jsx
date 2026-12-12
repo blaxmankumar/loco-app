@@ -333,18 +333,25 @@ export function AppStateProvider({ children }) {
 
     const unsubs = [];
 
-    // 1. Live Notices
+    // 1. Live Notices (fetch full collection without orderBy index dependency & sort in JS)
     try {
-      const qNotices = query(collection(db, 'notices'), orderBy('createdAtMs', 'desc'));
       unsubs.push(
-        onSnapshot(qNotices, (snap) => {
-          const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const remoteIds = new Set(remote.map((r) => r.id));
-          setState((prev) => ({
-            ...prev,
-            notices: [...remote, ...INITIAL_NOTICES.filter((n) => !remoteIds.has(n.id))],
-          }));
-        })
+        onSnapshot(
+          collection(db, 'notices'),
+          (snap) => {
+            const remote = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            const remoteIds = new Set(remote.map((r) => r.id));
+            setState((prev) => ({
+              ...prev,
+              notices: [...remote, ...INITIAL_NOTICES.filter((n) => !remoteIds.has(n.id))],
+            }));
+          },
+          () => {
+            // ignore snapshot permission error gracefully
+          }
+        )
       );
     } catch {
       // ignore
