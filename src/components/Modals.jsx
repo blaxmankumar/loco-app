@@ -687,7 +687,9 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
       }
       setLoadingPreview(true);
       try {
-        const dataUrl = isNotice ? notice.attachmentDataUrl : await resolveDocumentDataUrl(doc);
+        const dataUrl = isNotice
+          ? notice.attachmentDataUrl || (notice.chunkCount > 0 ? await resolveDocumentDataUrl(notice) : null)
+          : await resolveDocumentDataUrl(doc);
         if (active && dataUrl) {
           const blob = dataUrlToBlob(dataUrl, doc?.mimeType || 'application/pdf');
           createdBlobUrl = URL.createObjectURL(blob);
@@ -814,7 +816,9 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
         window.open(extUrl, '_blank', 'noopener,noreferrer');
         return;
       }
-      const dataUrl = isNotice ? notice.attachmentDataUrl : await resolveDocumentDataUrl(doc);
+      const dataUrl = isNotice
+        ? notice.attachmentDataUrl || (notice.chunkCount > 0 ? await resolveDocumentDataUrl(notice) : null)
+        : await resolveDocumentDataUrl(doc);
       if (dataUrl) {
         const blob = dataUrlToBlob(dataUrl, doc?.mimeType || 'application/pdf');
         const blobUrl = URL.createObjectURL(blob);
