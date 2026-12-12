@@ -1109,7 +1109,16 @@ export default function MobileCrewApp({
                               <p className="text-[10px] text-slate-400">{n.date}</p>
                             </div>
                           </div>
-                          <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPreviewNotice(n);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10.5px] font-extrabold shrink-0"
+                          >
+                            <Download className="w-3 h-3" /> Download
+                          </button>
                         </div>
                         {(n.fileUrl || n.linkUrl) && (
                           <div className="flex items-center gap-2 pt-1 pl-10 flex-wrap" onClick={(e) => e.stopPropagation()}>
@@ -1162,7 +1171,16 @@ export default function MobileCrewApp({
                               <p className="text-[10px] text-slate-500 line-clamp-1">{n.body || n.description}</p>
                             </div>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPreviewNotice(n);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10.5px] font-extrabold shrink-0"
+                          >
+                            <Download className="w-3 h-3" /> Download
+                          </button>
                         </div>
                         {(n.fileUrl || n.linkUrl) && (
                           <div className="flex items-center gap-2 pt-1 pl-10 flex-wrap" onClick={(e) => e.stopPropagation()}>
@@ -1201,14 +1219,23 @@ export default function MobileCrewApp({
                     .filter((n) => (n.category || '').toLowerCase() === 'activity')
                     .map((n) => (
                       <div key={n.id} className="border-t border-slate-100 pt-2 space-y-1.5">
-                        <div className="flex items-start gap-2.5 text-[11px]">
-                          <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
-                          <div className="min-w-0">
-                            <p className="text-slate-700 leading-snug">
-                              <span className="font-bold text-[#0E2347]">{n.title}</span> {n.description}
-                            </p>
-                            <p className="text-[9.5px] text-slate-400 mt-0.5">{n.date}</p>
+                        <div className="flex items-start justify-between gap-2 text-[11px]">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <Share2 className="w-3.5 h-3.5 text-[#1A3F7A] shrink-0 mt-0.5" />
+                            <div className="min-w-0">
+                              <p className="text-slate-700 leading-snug">
+                                <span className="font-bold text-[#0E2347]">{n.title}</span> {n.description}
+                              </p>
+                              <p className="text-[9.5px] text-slate-400 mt-0.5">{n.date}</p>
+                            </div>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => onPreviewNotice(n)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E2347] text-[#F3D27A] text-[10px] font-extrabold shrink-0"
+                          >
+                            <Download className="w-3 h-3" /> Download
+                          </button>
                         </div>
                         {(n.fileUrl || n.linkUrl) && (
                           <div className="flex items-center gap-2 pl-6 flex-wrap">
