@@ -680,7 +680,11 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
     let createdBlobUrl = null;
     const loadInline = async () => {
       if (!item || !hasRealFile) return;
-      const extUrl = isNotice ? notice.attachmentUrl : doc.externalUrl;
+      const extUrl = isNotice
+        ? (/^https?:\/\//i.test(notice.attachmentUrl || '') ? notice.attachmentUrl : null) ||
+          (/^https?:\/\//i.test(notice.linkUrl || '') ? notice.linkUrl : null) ||
+          (/^https?:\/\//i.test(notice.fileUrl || '') ? notice.fileUrl : null)
+        : doc.externalUrl;
       if (extUrl && (isNotice || doc.previewType !== 'drive')) {
         setInlinePreviewUrl(extUrl);
         return;
@@ -811,7 +815,11 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
   const handleOpenInline = async () => {
     setDownloading(true);
     try {
-      const extUrl = isNotice ? notice.attachmentUrl : doc.externalUrl;
+      const extUrl = isNotice
+        ? (/^https?:\/\//i.test(notice.attachmentUrl || '') ? notice.attachmentUrl : null) ||
+          (/^https?:\/\//i.test(notice.linkUrl || '') ? notice.linkUrl : null) ||
+          (/^https?:\/\//i.test(notice.fileUrl || '') ? notice.fileUrl : null)
+        : doc.externalUrl;
       if (extUrl) {
         window.open(extUrl, '_blank', 'noopener,noreferrer');
         return;
@@ -892,7 +900,10 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-[#D4A13B] to-[#F3D27A] text-[#0E2347] shadow-sm hover:brightness-95 transition disabled:opacity-50"
             >
               <ExternalLink className="w-4 h-4" />
-              {!isNotice && doc.previewType === 'drive' ? 'Open Google Drive Folder' : 'View / Open File'}
+              {(!isNotice && doc.previewType === 'drive') ||
+              (isNotice && String(notice.linkUrl || notice.attachmentUrl || '').includes('drive.google.com'))
+                ? 'Open Google Drive Folder'
+                : 'View / Open File'}
             </button>
           )}
           <button
