@@ -902,7 +902,7 @@ export function DocumentPreviewModal({ doc, notice, onClose }) {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-[#0E2347] text-white hover:bg-[#17366B] disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
-            {downloading ? 'Downloading...' : hasRealFile ? 'Download PDF / File' : 'Download Summary'}
+            {downloading ? 'Downloading...' : 'Download PDF'}
           </button>
           <button
             onClick={onClose}
